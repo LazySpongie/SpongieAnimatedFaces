@@ -360,18 +360,19 @@ end
 function LocalExpressions.UpdateEyeVisual(player, data)
     if data.blink then
         Logger.Log("eyes closed")
+
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         data.eyeItem:getVisual():setBaseTexture(data.skintone)
         data.eyeItem:synchWithVisual()
-        syncItemFields(player, data.eyeItem)
+        -- syncItemFields(player, data.eyeItem)
         data.eyeItem:syncItemFields()
-        sendItemStats(data.eyeItem)
+
         player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
         sendClothing(player, data.eyeItem:getBodyLocation(), data.eyeItem)
     else
         Logger.Log("eyes open")
         player:removeWornItem(data.eyeItem)
-        sendRemoveItemFromContainer(player:getInventory(), data.eyeItem)
+        -- sendRemoveItemFromContainer(player:getInventory(), data.eyeItem)
     end
 
     LocalExpressions.SyncClothing(player)
@@ -383,18 +384,19 @@ end
 function LocalExpressions.UpdateMouthVisual(player, data)
     if data.mouthOpen then
         Logger.Log("mouth open")
+
         LocalExpressions.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         data.mouthItem:getVisual():setBaseTexture(data.skintone)
         data.eyeItem:synchWithVisual()
-        syncItemFields(player, data.mouthItem)
+        -- syncItemFields(player, data.mouthItem)
         data.mouthItem:syncItemFields()
-        sendItemStats(data.mouthItem)
+
         player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
         sendClothing(player, data.mouthItem:getBodyLocation(), data.mouthItem)
     else
         Logger.Log("mouth close")
         player:removeWornItem(data.mouthItem)
-        sendRemoveItemFromContainer(player:getInventory(), data.mouthItem)
+        -- sendRemoveItemFromContainer(player:getInventory(), data.mouthItem)
     end
 
     LocalExpressions.SyncClothing(player)
@@ -525,11 +527,14 @@ function LocalExpressions.CreateItem(player, name, texture)
     if not name then return nil end
     local item = instanceItem(name)
     item:getVisual():setBaseTexture(texture)
+    -- item:getVisual():setTextureChoice(texture)
     item:synchWithVisual()
-    -- syncItemFields(player, data.eyeItem)
-    -- data.eyeItem:syncItemFields()
-    local inv = player:getInventory()
-    sendAddItemToContainer(inv, item)
+    
+	player:getInventory():AddItem(item)
+	sendAddItemToContainer(player:getInventory(), item)
+
+	-- player:setWornItem(item:getBodyLocation(), item)
+    -- sendClothing(player, item:getBodyLocation(), item)
     return item
 end
 
