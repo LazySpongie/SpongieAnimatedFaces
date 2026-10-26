@@ -1,0 +1,42 @@
+module Base
+{
+	item M_Default_Blink
+	{
+		DisplayCategory = MaleBody,
+        ItemType = base:clothing,
+		ClothingItem = M_Default_Blink,
+		BodyLocation = SPNCC:EyeBlink,
+        hidden = true,
+		Weight = 0,
+	}
+	item F_Default_Blink
+	{
+		DisplayCategory = MaleBody,
+        ItemType = base:clothing,
+		ClothingItem = F_Default_Blink,
+		BodyLocation = SPNCC:EyeBlink,
+        hidden = true,
+		Weight = 0,
+	}
+
+	item M_Default_Mouth
+	{
+		DisplayCategory = MaleBody,
+        ItemType = base:clothing,
+		ClothingItem = M_Default_Mouth,
+		BodyLocation = SPNCC:MouthOpen,
+        hidden = true,
+		Weight = 0,
+	}
+	item F_Default_Mouth
+	{
+		DisplayCategory = MaleBody,
+        ItemType = base:clothing,
+		ClothingItem = F_Default_Mouth,
+		BodyLocation = SPNCC:MouthOpen,
+        hidden = true,
+		Weight = 0,
+	}
+
+}
+

@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<clothingItem>
+	<m_MaleModel></m_MaleModel>
+	<m_FemaleModel></m_FemaleModel>
+	<m_GUID>f77625fb-8204-4257-9824-27c3d4be6d22</m_GUID>
+	<m_Static>false</m_Static>
+	<m_AllowRandomHue>false</m_AllowRandomHue>
+	<m_AllowRandomTint>false</m_AllowRandomTint>
+	<m_AttachBone></m_AttachBone>
+	<m_BaseTextures>Body/Faces/M_Default/Blink/1</m_BaseTextures>
+	<m_BaseTextures>Body/Faces/M_Default/Blink/2</m_BaseTextures>
+	<m_BaseTextures>Body/Faces/M_Default/Blink/3</m_BaseTextures>
+	<m_BaseTextures>Body/Faces/M_Default/Blink/4</m_BaseTextures>
+	<m_BaseTextures>Body/Faces/M_Default/Blink/5</m_BaseTextures>
+</clothingItem>
