@@ -175,7 +175,7 @@ end
 
 ---@param player IsoPlayer
 function LocalExpressions.DoPlayer(player)
-    local data = LocalExpressions.GetOrCreateExpressionData(player)
+    local data = LocalExpressions.Players[player]
     if not player:isAlive() then 
         table.insert(LocalExpressions.PlayersToRemove, player)
         LocalExpressions.RemoveItems(player, data)

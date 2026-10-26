@@ -1,5 +1,5 @@
 
 SPNAnimatedFaces = {}
 
-SPNAnimatedFaces.EyeBlink = ItemBodyLocation.register("SPNAnimatedFaces:EyeBlink")
-SPNAnimatedFaces.MouthOpen = ItemBodyLocation.register("SPNAnimatedFaces:MouthOpen")
+SPNAnimatedFaces.EyeBlink = ItemBodyLocation.register("SPNCC:EyeBlink")
+SPNAnimatedFaces.MouthOpen = ItemBodyLocation.register("SPNCC:MouthOpen")
