@@ -433,7 +433,7 @@ function LocalExpressions.CreateItems(player, data)
     local mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
     local skintone = 0
     if SPNCC_ENABLED then
-        data.faceItem = player:getWornItem(SPNAnimatedFaces.Face)
+        data.faceItem = player:getWornItem(SPNCC.ItemBodyLocation.Face)
         if data.faceItem then 
             local name = data.faceItem:getFullType()
             blinkName = SPNCC_Data.EyeBlink[name]
