@@ -7,7 +7,7 @@
 	<m_AllowRandomHue>false</m_AllowRandomHue>
 	<m_AllowRandomTint>false</m_AllowRandomTint>
 	<m_AttachBone></m_AttachBone>
-	<m_BaseTextures>Body/Faces/F_Default/Blink/1</m_BaseTextures>
+	<m_BaseTextures>Body/Test</m_BaseTextures>
 	<m_BaseTextures>Body/Faces/F_Default/Blink/2</m_BaseTextures>
 	<m_BaseTextures>Body/Faces/F_Default/Blink/3</m_BaseTextures>
 	<m_BaseTextures>Body/Faces/F_Default/Blink/4</m_BaseTextures>

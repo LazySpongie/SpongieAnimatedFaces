@@ -24,7 +24,7 @@ local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
 local blinkGapMin = 2
 
-local getPlayersDelay = 5000
+local getPlayersDelay = 400
 local playerUpdateDelay = 10
 
 
@@ -69,6 +69,7 @@ local voiceCombatSounds = {
 ---@field faceItem InventoryItem
 ---@field eyeItem InventoryItem
 ---@field mouthItem InventoryItem
+---@field skintone integer
 ---@field blink boolean
 ---@field mouthOpen boolean
 ---@field eyeTimer number
@@ -153,6 +154,10 @@ function LocalExpressions.DoPlayer(player)
         return
     end
 
+    local eye = player:getWornItem(SPNAnimatedFaces.EyeBlink)
+    if eye then
+        Logger.Log(eye:getFullType() .. " " .. eye:getVisual():getBaseTexture())
+    end
     -- Logger.Log(player:getUsername())
     LocalExpressions.DoBlink(player, data)
     LocalExpressions.DoMouth(player, data)
@@ -162,6 +167,7 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function LocalExpressions.DoMouth(player, data)
+    Logger.Log("DoMouth")
     if not LocalExpressions.EnableMouth then return end
     if not data.mouthItem then return end
 
@@ -184,6 +190,7 @@ function LocalExpressions.DoMouth(player, data)
             mouthOpenTime = time
         end
     else
+        Logger.Log("mouthOpenTime = LocalExpressions.IsPlayerMakingSound(player)")
         -- need to stop mouth from reacting to the same sound multiple times
         mouthOpenTime = LocalExpressions.IsPlayerMakingSound(player)
     end
@@ -209,7 +216,9 @@ function LocalExpressions.IsPlayerMakingSound(player)
     local prefix = player:getDescriptor():getVoicePrefix()
     local emitter = player:getEmitter()
     for sound, mouthTime in pairs(voiceSounds) do
+        -- Logger.Log(sound)
         if emitter:isPlaying(prefix .. sound) then
+            Logger.Log("sound playing")
             return mouthTime
         end
     end
@@ -350,10 +359,17 @@ end
 ---@param data ExpressionData
 function LocalExpressions.UpdateEyeVisual(player, data)
     if data.blink then
+        Logger.Log("eyes closed")
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
+        data.eyeItem:getVisual():setBaseTexture(data.skintone)
+        data.eyeItem:synchWithVisual()
+        syncItemFields(player, data.eyeItem)
+        data.eyeItem:syncItemFields()
+        sendItemStats(data.eyeItem)
         player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
         sendClothing(player, data.eyeItem:getBodyLocation(), data.eyeItem)
     else
+        Logger.Log("eyes open")
         player:removeWornItem(data.eyeItem)
         sendRemoveItemFromContainer(player:getInventory(), data.eyeItem)
     end
@@ -366,10 +382,17 @@ end
 ---@param data ExpressionData
 function LocalExpressions.UpdateMouthVisual(player, data)
     if data.mouthOpen then
+        Logger.Log("mouth open")
         LocalExpressions.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
+        data.mouthItem:getVisual():setBaseTexture(data.skintone)
+        data.eyeItem:synchWithVisual()
+        syncItemFields(player, data.mouthItem)
+        data.mouthItem:syncItemFields()
+        sendItemStats(data.mouthItem)
         player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
         sendClothing(player, data.mouthItem:getBodyLocation(), data.mouthItem)
     else
+        Logger.Log("mouth close")
         player:removeWornItem(data.mouthItem)
         sendRemoveItemFromContainer(player:getInventory(), data.mouthItem)
     end
@@ -439,7 +462,7 @@ end
 
 ---@param player IsoPlayer
 function LocalExpressions.GetOrCreateExpressionData(player)
-    -- Logger.Log("GetOrCreateExpressionData")
+    Logger.Log("GetOrCreateExpressionData " .. player:getUsername())
 
     local data = LocalExpressions.Players[player]
     if data then 
@@ -472,11 +495,10 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function LocalExpressions.CreateItems(player, data)
-    data.eyeItem = nil
-    data.mouthItem = nil
+    LocalExpressions.RemoveItems(player, data)
     local blinkName = player:isFemale() and "Base.F_Default_Blink" or "Base.M_Default_Blink" 
     local mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
-    local skintone = 0
+    data.skintone = player:getHumanVisual():getSkinTextureIndex()
     if SPNCC_ENABLED then
         ---@diagnostic disable-next-line: undefined-global
         data.faceItem = player:getWornItem(SPNCC.ItemBodyLocation.Face)
@@ -484,25 +506,51 @@ function LocalExpressions.CreateItems(player, data)
             local name = data.faceItem:getFullType()
             blinkName = SPNCC_Data.EyeBlink[name]
             mouthName = SPNCC_Data.MouthOpen[name]
-            skintone = data.faceItem:getVisual():getBaseTexture()
+            data.skintone = data.faceItem:getVisual():getBaseTexture()
         end
     end
     if blinkName then
         Logger.Log("created blink item")
-        data.eyeItem = instanceItem(blinkName)
-        data.eyeItem:getVisual():setBaseTexture(skintone)
+        data.eyeItem = LocalExpressions.CreateItem(player, blinkName, data.skintone)
     end
     if mouthName then
         Logger.Log("created mouth item")
-        data.mouthItem = instanceItem(mouthName)
-        data.eyeItem:getVisual():setBaseTexture(skintone)
+        data.mouthItem = LocalExpressions.CreateItem(player, mouthName, data.skintone)
     end
 end
 
 
+---@param player IsoPlayer
+function LocalExpressions.CreateItem(player, name, texture)
+    if not name then return nil end
+    local item = instanceItem(name)
+    item:getVisual():setBaseTexture(texture)
+    item:synchWithVisual()
+    -- syncItemFields(player, data.eyeItem)
+    -- data.eyeItem:syncItemFields()
+    local inv = player:getInventory()
+    sendAddItemToContainer(inv, item)
+    return item
+end
+
+
+---@param player IsoPlayer
+---@param item InventoryItem
+function LocalExpressions.RemoveItem(player, item)
+    if not item then return end
+    player:removeWornItem(item)
+    local inv = player:getInventory()
+    inv:remove(item)
+    sendRemoveItemFromContainer(inv, item)
+end
+
+
+---@param player IsoPlayer
 function LocalExpressions.RemoveItems(player, data)
-    player:removeWornItem(data.eyeItem)
-    player:removeWornItem(data.mouthItem)
+    LocalExpressions.RemoveItem(player, data.eyeItem)
+    LocalExpressions.RemoveItem(player, data.mouthItem)
+    data.eyeItem = nil
+    data.mouthItem = nil
 end
 
 
