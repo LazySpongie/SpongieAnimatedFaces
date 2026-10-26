@@ -24,38 +24,44 @@ local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
 local blinkGapMin = 2
 
-local mouthMovementCooldown = 2.0
-
 local getPlayersDelay = 5000
-local playerUpdateDelay = 15
+local playerUpdateDelay = 10
 
-local shoutText = {
-    "HEY!",
-    "OVER HERE!",
-    "HEY YOU!",
-    "hey",
-    "psst",
-    "pssst!",
-}
 
 local voiceSounds = {
-    ShoutHey = 0.25,
-    ShoutMegaphoneHey = 0.25,
-    WhisperHey = 0.15,
-    PainFromBite = 0.25,
-    PainFromScratch = 0.25,
-    PainFromLacerate = 0.25,
-    PainFromGlassCut = 0.25,
-    PainFromFallLow = 0.25,
-    PainFromFallHigh = 0.25,
-    PainFromHitBlunt = 0.25,
-    PainFromRunIntoWall = 0.25,
+    ShoutHey = 0.35,
+    ShoutMegaphoneHey = 0.35,
+    WhisperHey = 0.35,
+
+    PainFromBite = 0.35,
+    PainFromScratch = 0.35,
+    PainFromLacerate = 0.35,
+    PainFromGlassCut = 0.35,
+    PainFromFallLow = 0.35,
+    PainFromFallHigh = 0.35,
+    PainFromHitBlunt = 0.35,
+    PainFromRunIntoWall = 0.35,
+
+    JumpLow = 0.35,
+    JumpHigh = 0.35,
+
+    DeathFall = 3.0,
     DeathEaten = 3.0,
-    PainMoodle = 0.25,
-    SighBored = 0.25,
-    SighReliefed = 0.25,
-    SighSad = 0.25,
-    Cough = 0.25,
+
+    PainMoodle = 0.35,
+    SighBored = 0.35,
+    SighReliefed = 0.35,
+    SighSad = 0.35,
+    Cough = 0.35,
+}
+
+local voiceCombatSounds = {
+    MeleeShove = 0.35,
+    MeleeAttack = 0.35,
+    MeleeAttackHeavy = 0.35,
+    MeleeStomp = 0.35,
+    MeleeStab = 0.35,
+    MeleeStabOnGround = 0.35,
 }
 
 
@@ -69,7 +75,7 @@ local voiceSounds = {
 ---@field mouthTimer number
 ---@field mouthIsAnimating boolean
 ---@field mouthFlaps integer
----@field isLocalPlayer boolean
+---@field playerWasSilentLastTick boolean
 
 
 ---@type table<IsoPlayer, ExpressionData>
@@ -80,46 +86,6 @@ LocalExpressions.PlayersToRemove = {}
 local timeSinceLastTick = 0.0
 local getPlayersTimer = 0
 local playerUpdateTimer = 0
-
-
--- ---@param message ChatMessage
--- ---@param id integer
--- function LocalExpressions.OnChatMessage(message, id)
---     if not LocalExpressions.EnableMouth then return end
-
---     -- Logger.Log("OnChatMessage")
---     local author = message:getAuthor()
---     id  = message:getChatID()
---     local text = message:getText()
-    
---     local player = nil
---     local data = nil
-
---     if id == 4 or id == 5 then return end
---     for _player, _data in pairs(LocalExpressions.Players) do
---         if _player:getUsername() == author then
---             player = _player
---             data = _data
---             break
---         end
---     end
---     -- Logger.Log(player)
---     if not player then return end
-    
---     data.mouthFlaps = 0
-    
---     if id == 2 then
---         for i, shout in ipairs(shoutText) do
---             if string.match(text, shout) then
---                 return
---             end
---         end
---     end
---     text = text:gsub( "%W", "" )
---     local length = string.len(text)
---     data.mouthFlaps = math.floor((length/3)+0.5)
---     Logger.Log(data.mouthFlaps)
--- end
 
 
 function LocalExpressions.OnTick()
@@ -137,7 +103,7 @@ function LocalExpressions.UpdatePlayerList()
     Logger.Log("LocalExpressions.UpdatePlayerList")
     -- TODO: handle unloaded players
 
-    if isClient() then
+    if isServer() then
         local players = getOnlinePlayers()
         for i = 0, players:size()-1, 1 do
             local player = players:get(i)
@@ -187,26 +153,7 @@ function LocalExpressions.DoPlayer(player)
         return
     end
 
-    -- if player:isLocalPlayer() then
-    --     -- Logger.Log(player:getUsername() .. " " .. item:getFullType())
-    --     local wornitems = player:getWornItems()
-    --     for i = 0, wornitems:size()-1, 1 do
-    --         Logger.Log(wornitems:get(i):getItem():getFullType())
-    --     end
-    -- end
-    
     -- Logger.Log(player:getUsername())
-    if not data.isLocalPlayer then
-        local square = player:getSquare()
-        if not square then
-            Logger.Log("square doesnt exist")
-            return
-        end
-        if not square:isCouldSee(0) then
-            Logger.Log("player out of los")
-            return
-        end
-    end
     LocalExpressions.DoBlink(player, data)
     LocalExpressions.DoMouth(player, data)
 end
@@ -223,7 +170,7 @@ function LocalExpressions.DoMouth(player, data)
         return
     end
 
-    local mouthWasOpen = data.mouthOpen
+    local mouthWasOpenLastTick = data.mouthOpen
     data.mouthOpen = false
     
     local mouthOpenTime = 0.0
@@ -232,24 +179,26 @@ function LocalExpressions.DoMouth(player, data)
     if data.mouthIsAnimating then
         local time = 0.05
         data.mouthTimer = time
-        if not mouthWasOpen then
+        if not mouthWasOpenLastTick then
             data.mouthFlaps = data.mouthFlaps - 1
             mouthOpenTime = time
         end
     else
-        if mouthWasOpen then
-            data.mouthTimer = mouthMovementCooldown
-        else
-            mouthOpenTime = LocalExpressions.IsPlayerMakingSound(player)
-        end
+        -- need to stop mouth from reacting to the same sound multiple times
+        mouthOpenTime = LocalExpressions.IsPlayerMakingSound(player)
     end
 
-    if mouthOpenTime > 0.0 then
+    local canOpenMouth = data.mouthIsAnimating or data.playerWasSilentLastTick
+
+    if mouthOpenTime > 0.0 and canOpenMouth then
         data.mouthTimer = mouthOpenTime
         data.mouthOpen = true
     end
 
-    if mouthWasOpen ~= data.mouthOpen then
+    data.playerWasSilentLastTick = mouthOpenTime <= 0.0
+    -- Logger.Log(data.playerWasSilentLastTick)
+
+    if mouthWasOpenLastTick ~= data.mouthOpen then
         LocalExpressions.UpdateMouthVisual(player, data)
     end
 end
@@ -265,6 +214,95 @@ function LocalExpressions.IsPlayerMakingSound(player)
         end
     end
     return 0.0
+end 
+
+---@param player IsoPlayer
+function LocalExpressions.IsPlayerMakingCombatSound(player)
+    local prefix = player:getDescriptor():getVoicePrefix()
+    local emitter = player:getEmitter()
+    for sound, mouthTime in pairs(voiceCombatSounds) do
+        if emitter:isPlaying(prefix .. sound) then
+            return mouthTime
+        end
+    end
+    return 0.0
+end 
+
+
+---@param player IsoPlayer
+---@param weapon HandWeapon
+function LocalExpressions.OnWeaponSwing(player, weapon)
+    local data = LocalExpressions.Players[player]
+    if not data then return end
+
+    LocalExpressions.ForcePlayerEyes(player, 0.7, false)
+    LocalExpressions.DoPlayerAttackMouth(player, weapon)
+end
+
+
+---@param player IsoPlayer
+---@param data ExpressionData
+---@param weapon HandWeapon
+function LocalExpressions.DoPlayerAttackMouth(player, data, weapon)
+    -- local time = LocalExpressions.IsPlayerMakingCombatSound(player)
+    -- if time <= 0.0 then return end
+    local time = 0.35
+
+    local stats = player:getStats()
+    local anger = stats:get(CharacterStat.ANGER) > 0.25 and 1 or 0
+
+    local panicStat = stats:get(CharacterStat.PANIC)
+    local panic = panicStat > 50 and 1 or 0
+    local panic2 = panicStat > 75 and 10 or 0
+
+    local pain = stats:get(CharacterStat.PAIN) > 50 and 1 or 0
+    local stress = stats:get(CharacterStat.STRESS) > 0.5 and 1 or 0
+
+    -- local isDesperate = panic or anger or tired or pain
+    -- if not isDesperate then return end
+    local gun = (not player:isShoving()) and weapon and weapon:isAimedFirearm()
+    local roll = gun and 0 or 1
+    
+    roll = roll + ((anger + panic + panic2 + pain + stress) * 2)
+
+    Logger.Log(roll)
+    if ZombRand(21) > roll then return end
+
+    LocalExpressions.ForcePlayerMouth(player, time, true)
+end
+
+
+---@param player IsoPlayer
+---@param time number
+---@param open boolean
+function LocalExpressions.ForcePlayerMouth(player, time, open)
+    local data = LocalExpressions.Players[player]
+    if not data then return end
+    Logger.Log("forcing player mouth state")
+    local oldOpen = data.mouthOpen
+    data.mouthOpen = open
+    data.mouthTimer = time
+
+    if oldOpen ~= data.mouthOpen then
+        LocalExpressions.UpdateMouthVisual(player, data)
+    end
+end
+
+
+---@param player IsoPlayer
+---@param time number
+---@param blink boolean
+function LocalExpressions.ForcePlayerEyes(player, time, blink)
+    local data = LocalExpressions.Players[player]
+    if not data then return end
+    Logger.Log("forcing player eye state")
+    local oldBlink = data.blink
+    data.blink = blink
+    data.eyeTimer = time
+
+    if oldBlink ~= data.blink then
+        LocalExpressions.UpdateEyeVisual(player, data)
+    end
 end
 
 
@@ -416,7 +454,7 @@ function LocalExpressions.GetOrCreateExpressionData(player)
         mouthOpen = false,
         mouthIsAnimating = false,
         mouthFlaps = 0,
-        isLocalPlayer = player == getPlayer()
+        playerWasSilentLastTick = true,
     }
     LocalExpressions.Players[player] = data
 
@@ -482,7 +520,7 @@ end
 -- end
 
 
--- Events.OnAddMessage.Add(LocalExpressions.OnChatMessage)
+Events.OnWeaponSwing.Add(LocalExpressions.OnWeaponSwing)
 Events.OnTick.Add(LocalExpressions.OnTick)
 
 
