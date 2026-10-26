@@ -24,7 +24,7 @@ local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
 local blinkGapMin = 2
 
-local getPlayersDelay = 10000
+local getPlayersDelay = 500
 local playerUpdateDelay = 5
 
 local voiceSounds = {
@@ -396,6 +396,7 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function ExpressionManager.UpdateEyeVisual(player, data)
+    Logger.Log(player:getUsername())
     if data.blink then
         ExpressionManager.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
@@ -410,6 +411,7 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function ExpressionManager.UpdateMouthVisual(player, data)
+    Logger.Log(player:getUsername())
     if data.mouthOpen then
         -- Logger.Log("open mouth")
         ExpressionManager.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
@@ -544,7 +546,7 @@ function ExpressionManager.CreateItem(player, name, texture)
     item:getVisual():setTextureChoice(texture)
     Logger.Log("created item " .. name .. " for player " .. player:getUsername())
     
-	-- player:getInventory():AddItem(item)
+	player:getInventory():AddItem(item)
     return item
 end
 
@@ -570,8 +572,8 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.SyncClothing(player)
-    player:resetModelNextFrame()
     triggerEvent("OnClothingUpdated", player)
+    player:resetModel()
 end
 
 
