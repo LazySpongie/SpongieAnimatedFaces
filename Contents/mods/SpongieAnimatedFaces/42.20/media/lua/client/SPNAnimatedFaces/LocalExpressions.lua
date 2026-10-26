@@ -1,7 +1,12 @@
 if isServer() then return end
 
-local SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
-local Logger = require("CharacterCustomisation/Logger")
+local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
+local SPNCC_Data
+if SPNCC_ENABLED then
+    ---@diagnostic disable-next-line: unresolved-require
+    SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
+end
+local Logger = require("SPNAnimatedFaces/Logger")
 
 
 local LocalExpressions = {}
@@ -424,19 +429,17 @@ end
 function LocalExpressions.CreateItems(player, data)
     data.eyeItem = nil
     data.mouthItem = nil
-    local blinkName
-    local mouthName
+    local blinkName = player:isFemale() and "Base.F_Default_Blink" or "Base.M_Default_Blink" 
+    local mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
     local skintone = 0
-    data.faceItem = player:getWornItem(SPNAnimatedFaces.Face)
-    if data.faceItem then 
-        local name = data.faceItem:getFullType()
-        blinkName = SPNCC_Data.EyeBlink[name]
-        mouthName = SPNCC_Data.MouthOpen[name]
-        skintone = data.faceItem:getVisual():getBaseTexture()
-    else
-        skintone = player:getHumanVisual():getSkinTextureIndex()
-        blinkName = player:isFemale() and "Base.F_Default_Blink" or "Base.M_Default_Blink" 
-        mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
+    if SPNCC_ENABLED then
+        data.faceItem = player:getWornItem(SPNAnimatedFaces.Face)
+        if data.faceItem then 
+            local name = data.faceItem:getFullType()
+            blinkName = SPNCC_Data.EyeBlink[name]
+            mouthName = SPNCC_Data.MouthOpen[name]
+            skintone = data.faceItem:getVisual():getBaseTexture()
+        end
     end
     if blinkName then
         Logger.Log("created blink item")
@@ -451,10 +454,12 @@ function LocalExpressions.CreateItems(player, data)
     end
 end
 
+
 function LocalExpressions.RemoveItems(player, data)
     player:removeWornItem(data.eyeItem)
     player:removeWornItem(data.mouthItem)
 end
+
 
 function LocalExpressions.ApplyModOptions()
     if LocalExpressions.EnableBlink and LocalExpressions.EnableMouth then return end
