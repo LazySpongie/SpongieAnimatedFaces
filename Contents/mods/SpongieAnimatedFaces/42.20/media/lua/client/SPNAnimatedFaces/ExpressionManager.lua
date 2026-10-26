@@ -63,6 +63,15 @@ local voiceCombatSounds = {
     MeleeStabOnGround = 0.35,
 }
 
+local shoutText = {
+    "HEY!",
+    "OVER HERE!",
+    "HEY YOU!",
+    "hey",
+    "psst",
+    "pssst!",
+}
+
 
 ---@class ExpressionData
 ---@field faceItem InventoryItem
@@ -88,9 +97,39 @@ local getPlayersTimer = 0
 local playerUpdateTimer = 0
 
 
+---@param message ChatMessage
+---@param id integer
+local function OnChatMessage(message, id)
+    -- Logger.Log("OnChatMessage")
+    local author = message:getAuthor()
+    
+    id  = message:getChatID()
+    local text = message:getText()
+    
+    if id == 2 then
+        for i, shout in ipairs(shoutText) do
+            if string.match(text, shout) then
+                return
+            end
+        end
+    end
+    
+    text = text:gsub( "%W", "" )
+    local length = string.len(text)
+    local mouthFlaps = math.floor((length/3)+0.5)
+
+    for player, data in pairs(ExpressionManager.Players) do
+        if player:getUsername() == author then
+            data.mouthFlaps = mouthFlaps
+            return
+        end
+    end
+end
+
+
 function ExpressionManager.OnTick()
     if not ExpressionManager.EnableBlink and not ExpressionManager.EnableMouth then return end
-    -- ExpressionManager.UpdatePlayerList()
+    ExpressionManager.UpdatePlayerList()
     ExpressionManager.UpdatePlayers()
 end
 
@@ -106,10 +145,12 @@ function ExpressionManager.UpdatePlayerList()
 
     if isClient() then
         local players = getOnlinePlayers()
+        -- local newPlayerDataList = {}
         for i = 0, players:size()-1, 1 do
             local player = players:get(i)
             ExpressionManager.GetOrCreateExpressionData(player)
         end
+        -- ExpressionManager.Players = newPlayerDataList
     else
         local player = getPlayer()
         ExpressionManager.GetOrCreateExpressionData(player)
@@ -125,16 +166,11 @@ function ExpressionManager.UpdatePlayers()
     playerUpdateTimer = playerUpdateDelay
 
     if isClient() then
-        local players = getOnlinePlayers()
-        if players:size() == 0 then return end
-        for i = 0, players:size()-1, 1 do
-            local player = players:get(currentPlayerIndex)
-            ExpressionManager.GetOrCreateExpressionData(player)
+        for player, data in pairs(ExpressionManager.Players) do
             ExpressionManager.DoPlayer(player)
         end
     else
         local player = getPlayer()
-        ExpressionManager.GetOrCreateExpressionData(player)
         ExpressionManager.DoPlayer(player)
     end
     timeSinceLastTick = 0
@@ -360,20 +396,11 @@ end
 ---@param data ExpressionData
 function ExpressionManager.UpdateEyeVisual(player, data)
     if data.blink then
-        -- Logger.Log("eyes closed")
-
         ExpressionManager.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         data.eyeItem:getVisual():setBaseTexture(data.skintone)
-        -- data.eyeItem:synchWithVisual()
-        Logger.Log(player:getUsername())
         player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
-        -- player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
-        Logger.Log(player:getWornItem(SPNAnimatedFaces.EyeBlink):getFullType())
-        -- sendClothing(player, data.eyeItem:getBodyLocation(), data.eyeItem)
     else
-        -- Logger.Log("eyes open")
-        player:removeWornItem(data.eyeItem)
-        -- sendRemoveItemFromContainer(player:getInventory(), data.eyeItem)
+        player:getWornItems():remove(data.eyeItem)
     end
 
     ExpressionManager.SyncClothing(player)
@@ -384,20 +411,10 @@ end
 ---@param data ExpressionData
 function ExpressionManager.UpdateMouthVisual(player, data)
     if data.mouthOpen then
-        -- Logger.Log("mouth open")
-
         ExpressionManager.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        data.mouthItem:getVisual():setBaseTexture(data.skintone)
-        -- data.eyeItem:synchWithVisual()
-        -- -- syncItemFields(player, data.mouthItem)
-        -- data.mouthItem:syncItemFields()
-
         player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
-        -- sendClothing(player, data.mouthItem:getBodyLocation(), data.mouthItem)
     else
-        -- Logger.Log("mouth close")
-        player:removeWornItem(data.mouthItem)
-        -- sendRemoveItemFromContainer(player:getInventory(), data.mouthItem)
+        player:getWornItems():remove(data.mouthItem)
     end
 
     ExpressionManager.SyncClothing(player)
@@ -513,11 +530,9 @@ function ExpressionManager.CreateItems(player, data)
         end
     end
     if blinkName then
-        Logger.Log("created blink item")
         data.eyeItem = ExpressionManager.CreateItem(player, blinkName, data.skintone)
     end
     if mouthName then
-        Logger.Log("created mouth item")
         data.mouthItem = ExpressionManager.CreateItem(player, mouthName, data.skintone)
     end
 end
@@ -529,9 +544,10 @@ function ExpressionManager.CreateItem(player, name, texture)
     local item = instanceItem(name)
     item:getVisual():setBaseTexture(texture)
     item:getVisual():setTextureChoice(texture)
+    Logger.Log("created item " .. name .. " for player " .. player:getUsername())
     -- item:synchWithVisual()
     
-	player:getInventory():AddItem(item)
+	-- player:getInventory():AddItem(item)
 	-- sendAddItemToContainer(player:getInventory(), item)
 
 	-- player:setWornItem(item:getBodyLocation(), item)
@@ -545,8 +561,8 @@ end
 function ExpressionManager.RemoveItem(player, item)
     if not item then return end
     player:removeWornItem(item)
-    local inv = player:getInventory()
-    inv:remove(item)
+    -- local inv = player:getInventory()
+    -- inv:remove(item)
     -- sendRemoveItemFromContainer(inv, item)
 end
 
@@ -562,23 +578,21 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.SyncClothing(player)
-	if isServer() then
-        sendServerCommand("SPNAnimatedFaces", "OnClothingUpdated", {})
-        return
-    end
     player:resetModelNextFrame()
-    -- triggerEvent("OnClothingUpdated", player)
+    triggerEvent("OnClothingUpdated", player)
 end
 
 
--- function LocalExpressions.ApplyModOptions()
---     if LocalExpressions.EnableBlink and LocalExpressions.EnableMouth then return end
---     for player, data in pairs(LocalExpressions.Players) do
---         LocalExpressions.RemoveItems(player, data)
---     end
---     LocalExpressions.Players = {}
--- end
+function ExpressionManager.ApplyModOptions()
+    if ExpressionManager.EnableBlink and ExpressionManager.EnableMouth then return end
+    for player, data in pairs(ExpressionManager.Players) do
+        ExpressionManager.RemoveItems(player, data)
+    end
+    ExpressionManager.Players = {}
+end
 
+
+Events.OnAddMessage.Add(OnChatMessage)
 
 Events.OnWeaponSwing.Add(ExpressionManager.OnWeaponSwing)
 Events.OnTick.Add(ExpressionManager.OnTick)
