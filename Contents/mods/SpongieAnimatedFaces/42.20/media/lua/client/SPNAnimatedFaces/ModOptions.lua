@@ -1,13 +1,13 @@
 if isServer() then return end
 
-local options = PZAPI.ModOptions:create("SPNCC_ModOptions",getText("Sandbox_SPNCharacterCustomisation"))
+local options = PZAPI.ModOptions:create("SPNAnimatedFaces_ModOptions",getText("IGUI_SPNAnimatedFaces_ModOptions"))
 
-local EnableBlink = options:addTickBox("SPNCC_EnableBlink",getText("IGUI_SPNCC_EnableBlink"), true)
-local EnableMouth = options:addTickBox("SPNCC_EnableMouth",getText("IGUI_SPNCC_EnableMouth"), true)
+local EnableBlink = options:addTickBox("SPN_EnableBlink",getText("IGUI_SPN_EnableBlink"), true)
+local EnableMouth = options:addTickBox("SPN_EnableMouth",getText("IGUI_SPN_EnableMouth"), true)
 -- local EnableVoiceChat = options:addSlider("SPNGore_GibTimer",getText("IGUI_SPNGore_GibTimer"), 0, 300, 1, 30)
 
 local function applySettings()
-    local LocalExpressions = require("CharacterCustomisation/Expressions/LocalExpressions")
+    local LocalExpressions = require("SPNAnimatedFaces/LocalExpressions")
     
     LocalExpressions.EnableBlink = EnableBlink:getValue()
     LocalExpressions.EnableMouth = EnableMouth:getValue()

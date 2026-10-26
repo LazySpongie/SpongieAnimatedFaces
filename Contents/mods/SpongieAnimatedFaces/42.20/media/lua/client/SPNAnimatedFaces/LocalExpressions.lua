@@ -182,7 +182,7 @@ function LocalExpressions.DoPlayer(player)
         return
     end
 
-    -- local item = player:getWornItem(SPNCC.ItemBodyLocation.EyeBlink)
+    -- local item = player:getWornItem(SPNAnimatedFaces.EyeBlink)
     if player:isLocalPlayer() then
         -- Logger.Log(player:getUsername() .. " " .. item:getFullType())
         local wornitems = player:getWornItems()
@@ -305,7 +305,7 @@ function LocalExpressions.UpdateEyeVisual(player, data)
         -- Logger.Log(data.faceItem)
         -- Logger.Log(data.eyeItem:getVisual():getBaseTexture())
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        player:setWornItem(SPNCC.ItemBodyLocation.EyeBlink, data.eyeItem)
+        player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
     else
         player:removeWornItem(data.eyeItem)
     end
@@ -319,7 +319,7 @@ end
 function LocalExpressions.UpdateMouthVisual(player, data)
     if data.mouthOpen then
         LocalExpressions.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        player:setWornItem(SPNCC.ItemBodyLocation.MouthOpen, data.mouthItem)
+        player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
     else
         player:removeWornItem(data.mouthItem)
     end
@@ -393,7 +393,7 @@ function LocalExpressions.GetOrCreateExpressionData(player)
 
     local data = LocalExpressions.Players[player]
     if data then 
-        if data.faceItem ~= player:getWornItem(SPNCC.ItemBodyLocation.Face) then
+        if data.faceItem ~= player:getWornItem(SPNAnimatedFaces.Face) then
             LocalExpressions.CreateItems(player, data)
         end
         return nil 
@@ -427,7 +427,7 @@ function LocalExpressions.CreateItems(player, data)
     local blinkName
     local mouthName
     local skintone = 0
-    data.faceItem = player:getWornItem(SPNCC.ItemBodyLocation.Face)
+    data.faceItem = player:getWornItem(SPNAnimatedFaces.Face)
     if data.faceItem then 
         local name = data.faceItem:getFullType()
         blinkName = SPNCC_Data.EyeBlink[name]
