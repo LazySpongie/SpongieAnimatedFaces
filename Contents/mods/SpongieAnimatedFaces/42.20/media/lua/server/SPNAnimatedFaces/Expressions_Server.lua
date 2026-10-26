@@ -235,7 +235,7 @@ function LocalExpressions.OnWeaponSwing(player, weapon)
     local data = LocalExpressions.Players[player]
     if not data then return end
 
-    LocalExpressions.ForcePlayerEyes(player, 0.7, false)
+    LocalExpressions.ForcePlayerEyes(player, 2.0, false)
     LocalExpressions.DoPlayerAttackMouth(player, weapon)
 end
 
@@ -246,10 +246,9 @@ end
 function LocalExpressions.DoPlayerAttackMouth(player, data, weapon)
     -- local time = LocalExpressions.IsPlayerMakingCombatSound(player)
     -- if time <= 0.0 then return end
-    local time = 0.35
 
     local stats = player:getStats()
-    local anger = stats:get(CharacterStat.ANGER) > 0.25 and 1 or 0
+    -- local anger = stats:get(CharacterStat.ANGER) > 0.5 and 1 or 0
 
     local panicStat = stats:get(CharacterStat.PANIC)
     local panic = panicStat > 50 and 1 or 0
@@ -261,11 +260,18 @@ function LocalExpressions.DoPlayerAttackMouth(player, data, weapon)
     -- local isDesperate = panic or anger or tired or pain
     -- if not isDesperate then return end
     local gun = (not player:isShoving()) and weapon and weapon:isAimedFirearm()
-    local roll = gun and 0 or 1
-    
-    roll = roll + ((anger + panic + panic2 + pain + stress) * 2)
 
-    Logger.Log(roll)
+    local time = gun and 0.75 or 0.5
+    
+    local roll = 0
+    if gun then
+        time = weapon:getSwingTime() + 0.2
+        roll = 0 + ((panic2 + pain + stress) * 10)
+    else
+        roll = 1 + ((panic + panic2 + pain + stress) * 2)
+    end
+
+    -- Logger.Log(roll)
     if ZombRand(21) > roll then return end
 
     LocalExpressions.ForcePlayerMouth(player, time, true)
@@ -278,7 +284,7 @@ end
 function LocalExpressions.ForcePlayerMouth(player, time, open)
     local data = LocalExpressions.Players[player]
     if not data then return end
-    Logger.Log("forcing player mouth state")
+    -- Logger.Log("forcing player mouth state")
     local oldOpen = data.mouthOpen
     data.mouthOpen = open
     data.mouthTimer = time
@@ -295,7 +301,7 @@ end
 function LocalExpressions.ForcePlayerEyes(player, time, blink)
     local data = LocalExpressions.Players[player]
     if not data then return end
-    Logger.Log("forcing player eye state")
+    -- Logger.Log("forcing player eye state")
     local oldBlink = data.blink
     data.blink = blink
     data.eyeTimer = time
