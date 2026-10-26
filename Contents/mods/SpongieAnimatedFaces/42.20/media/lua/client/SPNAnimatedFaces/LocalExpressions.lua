@@ -28,7 +28,7 @@ local blinkGapMin = 2
 local mouthMovementCooldown = 2.0
 
 local getPlayersDelay = 5000
-local playerUpdateDelay = 100
+local playerUpdateDelay = 15
 
 local shoutText = {
     "HEY!",
@@ -188,14 +188,14 @@ function LocalExpressions.DoPlayer(player)
         return
     end
 
-    -- local item = player:getWornItem(SPNAnimatedFaces.EyeBlink)
-    if player:isLocalPlayer() then
-        -- Logger.Log(player:getUsername() .. " " .. item:getFullType())
-        local wornitems = player:getWornItems()
-        for i = 0, wornitems:size()-1, 1 do
-            Logger.Log(wornitems:get(i):getItem():getFullType())
-        end
-    end
+    -- if player:isLocalPlayer() then
+    --     -- Logger.Log(player:getUsername() .. " " .. item:getFullType())
+    --     local wornitems = player:getWornItems()
+    --     for i = 0, wornitems:size()-1, 1 do
+    --         Logger.Log(wornitems:get(i):getItem():getFullType())
+    --     end
+    -- end
+    
     -- Logger.Log(player:getUsername())
     if not data.isLocalPlayer then
         local square = player:getSquare()
@@ -307,16 +307,13 @@ end
 ---@param data ExpressionData
 function LocalExpressions.UpdateEyeVisual(player, data)
     if data.blink then
-        -- Logger.Log(player:getUsername())
-        -- Logger.Log(data.faceItem)
-        -- Logger.Log(data.eyeItem:getVisual():getBaseTexture())
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
     else
         player:removeWornItem(data.eyeItem)
     end
     player:resetModelNextFrame()
-    -- triggerEvent("OnClothingUpdated", player)
+    triggerEvent("OnClothingUpdated", player)
 end
 
 
@@ -330,7 +327,7 @@ function LocalExpressions.UpdateMouthVisual(player, data)
         player:removeWornItem(data.mouthItem)
     end
     player:resetModelNextFrame()
-    -- triggerEvent("OnClothingUpdated", player)
+    triggerEvent("OnClothingUpdated", player)
 end
 
 
