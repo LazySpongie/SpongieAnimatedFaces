@@ -1,5 +1,5 @@
 ---@diagnostic disable: undefined-global
-if isServer() then return end
+if isClient() then return end
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
 local SPNCC_Data
@@ -83,44 +83,44 @@ local getPlayersTimer = 0
 local playerUpdateTimer = 0
 
 
----@param message ChatMessage
----@param id integer
-function LocalExpressions.OnChatMessage(message, id)
-    if not LocalExpressions.EnableMouth then return end
+-- ---@param message ChatMessage
+-- ---@param id integer
+-- function LocalExpressions.OnChatMessage(message, id)
+--     if not LocalExpressions.EnableMouth then return end
 
-    -- Logger.Log("OnChatMessage")
-    local author = message:getAuthor()
-    id  = message:getChatID()
-    local text = message:getText()
+--     -- Logger.Log("OnChatMessage")
+--     local author = message:getAuthor()
+--     id  = message:getChatID()
+--     local text = message:getText()
     
-    local player = nil
-    local data = nil
+--     local player = nil
+--     local data = nil
 
-    if id == 4 or id == 5 then return end
-    for _player, _data in pairs(LocalExpressions.Players) do
-        if _player:getUsername() == author then
-            player = _player
-            data = _data
-            break
-        end
-    end
-    -- Logger.Log(player)
-    if not player then return end
+--     if id == 4 or id == 5 then return end
+--     for _player, _data in pairs(LocalExpressions.Players) do
+--         if _player:getUsername() == author then
+--             player = _player
+--             data = _data
+--             break
+--         end
+--     end
+--     -- Logger.Log(player)
+--     if not player then return end
     
-    data.mouthFlaps = 0
+--     data.mouthFlaps = 0
     
-    if id == 2 then
-        for i, shout in ipairs(shoutText) do
-            if string.match(text, shout) then
-                return
-            end
-        end
-    end
-    text = text:gsub( "%W", "" )
-    local length = string.len(text)
-    data.mouthFlaps = math.floor((length/3)+0.5)
-    Logger.Log(data.mouthFlaps)
-end
+--     if id == 2 then
+--         for i, shout in ipairs(shoutText) do
+--             if string.match(text, shout) then
+--                 return
+--             end
+--         end
+--     end
+--     text = text:gsub( "%W", "" )
+--     local length = string.len(text)
+--     data.mouthFlaps = math.floor((length/3)+0.5)
+--     Logger.Log(data.mouthFlaps)
+-- end
 
 
 function LocalExpressions.OnTick()
@@ -309,11 +309,13 @@ function LocalExpressions.UpdateEyeVisual(player, data)
     if data.blink then
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
+        sendClothing(player, item:getBodyLocation(), item)
     else
         player:removeWornItem(data.eyeItem)
+        sendRemoveItemFromContainer(player:getInventory(), item)
     end
-    player:resetModelNextFrame()
-    triggerEvent("OnClothingUpdated", player)
+
+    LocalExpressions.SyncClothing(player)
 end
 
 
@@ -326,8 +328,8 @@ function LocalExpressions.UpdateMouthVisual(player, data)
     else
         player:removeWornItem(data.mouthItem)
     end
-    player:resetModelNextFrame()
-    triggerEvent("OnClothingUpdated", player)
+
+    LocalExpressions.SyncClothing(player)
 end
 
 
@@ -448,7 +450,6 @@ function LocalExpressions.CreateItems(player, data)
         Logger.Log("created mouth item")
         data.mouthItem = instanceItem(mouthName)
         data.eyeItem:getVisual():setBaseTexture(skintone)
-
     end
 end
 
@@ -459,16 +460,27 @@ function LocalExpressions.RemoveItems(player, data)
 end
 
 
-function LocalExpressions.ApplyModOptions()
-    if LocalExpressions.EnableBlink and LocalExpressions.EnableMouth then return end
-    for player, data in pairs(LocalExpressions.Players) do
-        LocalExpressions.RemoveItems(player, data)
+---@param player IsoPlayer
+function LocalExpressions.SyncClothing(player)
+	if isServer() then
+        sendServerCommand("SPNAnimatedFaces", "OnClothingUpdated", {})
+        return
     end
-    LocalExpressions.Players = {}
+    player:resetModelNextFrame()
+    triggerEvent("OnClothingUpdated", player)
 end
 
 
-Events.OnAddMessage.Add(LocalExpressions.OnChatMessage)
+-- function LocalExpressions.ApplyModOptions()
+--     if LocalExpressions.EnableBlink and LocalExpressions.EnableMouth then return end
+--     for player, data in pairs(LocalExpressions.Players) do
+--         LocalExpressions.RemoveItems(player, data)
+--     end
+--     LocalExpressions.Players = {}
+-- end
+
+
+-- Events.OnAddMessage.Add(LocalExpressions.OnChatMessage)
 Events.OnTick.Add(LocalExpressions.OnTick)
 
 

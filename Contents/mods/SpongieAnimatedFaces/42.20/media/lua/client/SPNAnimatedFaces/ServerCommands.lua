@@ -1,44 +1,12 @@
 
--- local Commands = {}
+local function onServerCommand(module, command, args)
+	if module ~= "SPNAnimatedFaces"  then return end
 
--- 	-------------------------------------
--- 	-- COMMANDS
--- 	-------------------------------------
+    if command == "OnClothingUpdated" then
+        local player = getPlayer()
+        player:resetModelNextFrame()
+        triggerEvent("OnClothingUpdated", player)
+    end
+end
 
--- local FaceManager_Shared = require("CharacterCustomisation/FaceManager_Shared")
-
--- function Commands.SetPlayerModData(args)
--- 	local player = getPlayer()
--- 	player:getModData().SPNCharCustom = args.data
--- 	player:resetModel()
--- 	triggerEvent("OnClothingUpdated", player)
--- end
-
--- function Commands.SetPlayerModDataValues(args)
--- 	local player = getPlayer()
--- 	local data = player:getModData().SPNCharCustom
---     for k, v in pairs(args.values) do
---         data[k] = v
---     end
--- 	player:resetModel()
--- 	triggerEvent("OnClothingUpdated", player)
--- end
-
--- function Commands.OpenCharacterCustomisationWindow(args)
--- 	FaceManager_Shared.OpenCharacterCustomisationWindow(getPlayer(), true)
--- end
-
--- function Commands.OnClothingUpdated(args)
--- 	FaceManager_Shared.OnClothingUpdated(getPlayer())
--- end
-
-
--- 	-------------------------------------
--- 	-------------------------------------
--- local function onServerCommand(module, command, args)
--- 	if module == "SPNAnimatedFaces" and Commands[command] then
--- 		Commands[command](args)
--- 	end
--- end
-
--- Events.OnServerCommand.Add(onServerCommand)
+Events.OnServerCommand.Add(onServerCommand)
