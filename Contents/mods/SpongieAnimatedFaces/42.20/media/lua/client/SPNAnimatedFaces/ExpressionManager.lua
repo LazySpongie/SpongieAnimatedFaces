@@ -25,7 +25,7 @@ local blinkGapMax = 10.0
 local blinkGapMin = 2
 
 local getPlayersDelay = 10000
-local playerUpdateDelay = 10
+local playerUpdateDelay = 5
 
 local voiceSounds = {
     ShoutHey = 0.35,
@@ -217,7 +217,7 @@ function ExpressionManager.DoMouth(player, data)
         data.mouthTimer = data.mouthTimer - timeSinceLastTick
         return
     end
-    
+
     local mouthWasOpenLastTick = data.mouthOpen
     data.mouthOpen = false
     
@@ -411,11 +411,11 @@ end
 ---@param data ExpressionData
 function ExpressionManager.UpdateMouthVisual(player, data)
     if data.mouthOpen then
-        Logger.Log("open mouth")
+        -- Logger.Log("open mouth")
         ExpressionManager.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:getWornItems():setItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
     else
-        Logger.Log("close mouth")
+        -- Logger.Log("close mouth")
         player:getWornItems():remove(data.mouthItem)
     end
 
