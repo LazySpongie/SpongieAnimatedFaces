@@ -1,4 +1,3 @@
----@diagnostic disable: undefined-global
 if isClient() then return end
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
@@ -309,10 +308,10 @@ function LocalExpressions.UpdateEyeVisual(player, data)
     if data.blink then
         LocalExpressions.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:setWornItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
-        sendClothing(player, item:getBodyLocation(), item)
+        sendClothing(player, data.eyeItem:getBodyLocation(), data.eyeItem)
     else
         player:removeWornItem(data.eyeItem)
-        sendRemoveItemFromContainer(player:getInventory(), item)
+        sendRemoveItemFromContainer(player:getInventory(), data.eyeItem)
     end
 
     LocalExpressions.SyncClothing(player)
@@ -325,8 +324,10 @@ function LocalExpressions.UpdateMouthVisual(player, data)
     if data.mouthOpen then
         LocalExpressions.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
         player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
+        sendClothing(player, data.mouthItem:getBodyLocation(), data.mouthItem)
     else
         player:removeWornItem(data.mouthItem)
+        sendRemoveItemFromContainer(player:getInventory(), data.mouthItem)
     end
 
     LocalExpressions.SyncClothing(player)
@@ -433,6 +434,7 @@ function LocalExpressions.CreateItems(player, data)
     local mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
     local skintone = 0
     if SPNCC_ENABLED then
+        ---@diagnostic disable-next-line: undefined-global
         data.faceItem = player:getWornItem(SPNCC.ItemBodyLocation.Face)
         if data.faceItem then 
             local name = data.faceItem:getFullType()
