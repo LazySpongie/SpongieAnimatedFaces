@@ -1,3 +1,4 @@
+---@diagnostic disable: undefined-global
 if isServer() then return end
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
