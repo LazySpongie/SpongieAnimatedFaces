@@ -99,12 +99,28 @@ local playerUpdateTimer = 0
 
 ---@param message ChatMessage
 ---@param id integer
-local function OnChatMessage(message, id)
+function ExpressionManager.OnChatMessage(message, id)
+    if not ExpressionManager.EnableMouth then return end
+
     -- Logger.Log("OnChatMessage")
     local author = message:getAuthor()
-    
     id  = message:getChatID()
     local text = message:getText()
+    
+    local player = nil
+    local data = nil
+
+    if id == 4 or id == 5 then return end
+    for _player, _data in pairs(ExpressionManager.Players) do
+        if _player:getUsername() == author then
+            player = _player
+            data = _data
+            break
+        end
+    end
+    if not player then return end
+    
+    data.mouthFlaps = 0
     
     if id == 2 then
         for i, shout in ipairs(shoutText) do
@@ -113,17 +129,9 @@ local function OnChatMessage(message, id)
             end
         end
     end
-    
     text = text:gsub( "%W", "" )
     local length = string.len(text)
-    local mouthFlaps = math.floor((length/3)+0.5)
-
-    for player, data in pairs(ExpressionManager.Players) do
-        if player:getUsername() == author then
-            data.mouthFlaps = mouthFlaps
-            return
-        end
-    end
+    data.mouthFlaps = math.floor((length/3)+0.5)
 end
 
 
@@ -167,7 +175,7 @@ function ExpressionManager.UpdatePlayers()
 
     if isClient() then
         for player, data in pairs(ExpressionManager.Players) do
-            ExpressionManager.DoPlayer(player)
+            ExpressionManager.DoPlayer(player, data)
         end
     else
         local player = getPlayer()
@@ -187,16 +195,13 @@ end
 
 
 ---@param player IsoPlayer
-function ExpressionManager.DoPlayer(player)
-    -- if player == getPlayer() then return end
-    local data = ExpressionManager.Players[player]
+function ExpressionManager.DoPlayer(player, data)
     if not player:isAlive() then 
         -- table.insert(ExpressionManager.PlayersToRemove, player)
         ExpressionManager.RemoveItems(player, data)
         return
     end
 
-    -- Logger.Log(player)
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
 end
@@ -212,7 +217,7 @@ function ExpressionManager.DoMouth(player, data)
         data.mouthTimer = data.mouthTimer - timeSinceLastTick
         return
     end
-
+    
     local mouthWasOpenLastTick = data.mouthOpen
     data.mouthOpen = false
     
@@ -239,7 +244,6 @@ function ExpressionManager.DoMouth(player, data)
     end
 
     data.playerWasSilentLastTick = mouthOpenTime <= 0.0
-    -- Logger.Log(data.playerWasSilentLastTick)
 
     if mouthWasOpenLastTick ~= data.mouthOpen then
         ExpressionManager.UpdateMouthVisual(player, data)
@@ -252,9 +256,7 @@ function ExpressionManager.IsPlayerMakingSound(player)
     local prefix = player:getDescriptor():getVoicePrefix()
     local emitter = player:getEmitter()
     for sound, mouthTime in pairs(voiceSounds) do
-        -- Logger.Log(sound)
         if emitter:isPlaying(prefix .. sound) then
-            -- Logger.Log("sound playing")
             return mouthTime
         end
     end
@@ -370,7 +372,6 @@ function ExpressionManager.DoBlink(player, data)
 
     data.blink = not data.blink
     if data.blink then
-        -- Logger.Log("Blink")
         data.eyeTimer = ExpressionManager.CalculateBlinkLength(player)
     else
         data.eyeTimer = ExpressionManager.CalculateBlinkGap(player)
@@ -397,7 +398,6 @@ end
 function ExpressionManager.UpdateEyeVisual(player, data)
     if data.blink then
         ExpressionManager.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        data.eyeItem:getVisual():setBaseTexture(data.skintone)
         player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
     else
         player:getWornItems():remove(data.eyeItem)
@@ -411,9 +411,11 @@ end
 ---@param data ExpressionData
 function ExpressionManager.UpdateMouthVisual(player, data)
     if data.mouthOpen then
+        Logger.Log("open mouth")
         ExpressionManager.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        player:setWornItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
+        player:getWornItems():setItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
     else
+        Logger.Log("close mouth")
         player:getWornItems():remove(data.mouthItem)
     end
 
@@ -434,7 +436,6 @@ end
 function ExpressionManager.CalculateBlinkLength(player)
     local stats = player:getStats()
 
-    -- local health = player:getHealth() / 100
     local pain = stats:get(CharacterStat.PAIN) / 100
     local panic = stats:get(CharacterStat.PANIC) / 100
     local fatigue = stats:get(CharacterStat.FATIGUE)
@@ -451,7 +452,6 @@ function ExpressionManager.CalculateBlinkLength(player)
     length = math.max(length, blinkLengthMin)
     length = math.min(length, blinkLengthMax)
 
-    -- Logger.Log(length)
     return length
 end
 
@@ -460,7 +460,6 @@ end
 function ExpressionManager.CalculateBlinkGap(player)
     local stats = player:getStats()
 
-    -- local health = player:getHealth() / 100
     local pain = (stats:get(CharacterStat.PAIN) / 100) * blinkGapMax
     local panic = (stats:get(CharacterStat.PANIC) / 100) * blinkGapMax
     local fatigue = stats:get(CharacterStat.FATIGUE) * blinkGapMax
@@ -475,7 +474,6 @@ function ExpressionManager.CalculateBlinkGap(player)
     length = math.max(length, blinkGapMin)
     length = math.min(length, blinkGapMax)
 
-    -- Logger.Log(length)
     return length
 end
 
@@ -545,13 +543,8 @@ function ExpressionManager.CreateItem(player, name, texture)
     item:getVisual():setBaseTexture(texture)
     item:getVisual():setTextureChoice(texture)
     Logger.Log("created item " .. name .. " for player " .. player:getUsername())
-    -- item:synchWithVisual()
     
 	-- player:getInventory():AddItem(item)
-	-- sendAddItemToContainer(player:getInventory(), item)
-
-	-- player:setWornItem(item:getBodyLocation(), item)
-    -- sendClothing(player, item:getBodyLocation(), item)
     return item
 end
 
@@ -560,10 +553,9 @@ end
 ---@param item InventoryItem
 function ExpressionManager.RemoveItem(player, item)
     if not item then return end
-    player:removeWornItem(item)
+    player:getWornItems():remove(item)
     -- local inv = player:getInventory()
     -- inv:remove(item)
-    -- sendRemoveItemFromContainer(inv, item)
 end
 
 
@@ -592,8 +584,7 @@ function ExpressionManager.ApplyModOptions()
 end
 
 
-Events.OnAddMessage.Add(OnChatMessage)
-
+Events.OnAddMessage.Add(ExpressionManager.OnChatMessage)
 Events.OnWeaponSwing.Add(ExpressionManager.OnWeaponSwing)
 Events.OnTick.Add(ExpressionManager.OnTick)
 
