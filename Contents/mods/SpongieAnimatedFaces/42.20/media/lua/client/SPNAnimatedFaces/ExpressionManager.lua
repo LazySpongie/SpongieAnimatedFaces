@@ -16,6 +16,8 @@ ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
 
+local mpPlayerUpdateRange = 50
+local mpPlayerMaxRange = 50
 
 local defaultBlinkLength = 0.5
 local blinkLengthMax = 2
@@ -86,6 +88,7 @@ local shoutText = {
 ---@field mouthIsAnimating boolean
 ---@field mouthFlaps integer
 ---@field playerWasSilentLastTick boolean
+---@field remotePlayerSetWornItemsAfterLoad boolean
 
 
 ---@type table<IsoPlayer, ExpressionData>
@@ -155,7 +158,10 @@ function ExpressionManager.UpdatePlayerList()
         local newPlayerData = {}
         for i = 0, players:size()-1, 1 do
             local player = players:get(i)
-            newPlayerData[player] = ExpressionManager.GetOrCreateExpressionData(player)
+            local data = ExpressionManager.GetOrCreateExpressionData(player)
+            if data then 
+                newPlayerData[player] = data
+            end
         end
         ExpressionManager.Players = newPlayerData
     else
@@ -201,8 +207,18 @@ function ExpressionManager.DoPlayer(player, data)
         return
     end
 
+    if not player:isLocalPlayer() and not data.remotePlayerSetWornItemsAfterLoad then
+        if not data.remotePlayerSetWornItemsAfterLoad then
+            data.remotePlayerSetWornItemsAfterLoad = player:getWornItems():size() > 0 
+            return
+        end
+        if player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then return end
+    end
+
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
+
+    ExpressionManager.UpdateVisualsMP(player, data)
 end
 
 
@@ -318,8 +334,7 @@ function ExpressionManager.DoPlayerAttackMouth(player, data, weapon)
         roll = 1 + ((panic + panic2 + pain + stress) * 2)
     end
 
-    -- Logger.Log(roll)
-    if ZombRand(21) > roll then return end
+    if ZombRand(21) >= roll then return end
 
     ExpressionManager.ForcePlayerMouth(player, time, true)
 end
@@ -331,7 +346,7 @@ end
 function ExpressionManager.ForcePlayerMouth(player, time, open)
     local data = ExpressionManager.Players[player]
     if not data then return end
-    -- Logger.Log("forcing player mouth state")
+
     local oldOpen = data.mouthOpen
     data.mouthOpen = open
     data.mouthTimer = time
@@ -377,7 +392,7 @@ function ExpressionManager.DoBlink(player, data)
 
     -- might not work
     if player:isDeathDragDown() then
-        Logger.Log("isDeathDragDown")
+        -- Logger.Log("isDeathDragDown")
         data.blink = false
         data.eyeTimer = 2
     end
@@ -397,7 +412,6 @@ function ExpressionManager.AddVisual(player, item)
     ExpressionManager.CopyBlood(item:getVisual(), player:getVisual(), BloodBodyPartType.Head)
     player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, item)
 
-    ExpressionManager.UpdateVisualsMP(player)
 end
 
 
@@ -405,24 +419,29 @@ end
 ---@param item InventoryItem
 function ExpressionManager.RemoveVisual(player, item)
     player:getWornItems():remove(item)
-
-    ExpressionManager.UpdateVisualsMP(player)
 end
 
 
 ---@param player IsoPlayer
----@param item InventoryItem
-function ExpressionManager.UpdateVisualsMP(player)
+---@param data ExpressionData
+function ExpressionManager.UpdateVisualsMP(player, data)
     if player:isLocalPlayer() then return end
-    
-    Logger.Log("rebuilding remote player item visuals")
-    local visuals = player:getItemVisuals()
-    visuals:clear()
+
     local wornItems = player:getWornItems()
+    local visuals = player:getItemVisuals()
+
+    if wornItems:size() == visuals:size() then return end
+
+    Logger.Log("rebuilding remote player item visuals")
+
+    visuals:clear()
+
     for i = 0, wornItems:size()-1, 1 do
         local item = wornItems:get(i)
         visuals:add(item:getItem():getVisual())
     end
+
+    ExpressionManager.SyncClothing(player)
 end
 
 
@@ -509,7 +528,9 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.GetOrCreateExpressionData(player)
-    if player ~= getPlayer() and not ExpressionManager.EnableOtherPlayers then return nil end
+    if not player:isLocalPlayer() and not ExpressionManager.EnableOtherPlayers then return nil end
+    if player:getDistanceSq(getPlayer()) > mpPlayerMaxRange then return end
+
 
     local data = ExpressionManager.Players[player]
     if data then 
@@ -531,6 +552,7 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         mouthIsAnimating = false,
         mouthFlaps = 0,
         playerWasSilentLastTick = true,
+        remotePlayerSetWornItemsAfterLoad = false,
     }
     ExpressionManager.Players[player] = data
 
@@ -604,11 +626,12 @@ end
 
 
 function ExpressionManager.ApplyModOptions()
-    if (ExpressionManager.EnableBlink and ExpressionManager.EnableMouth) or ExpressionManager.EnableOtherPlayers then return end
+    -- if (ExpressionManager.EnableBlink and ExpressionManager.EnableMouth) or ExpressionManager.EnableOtherPlayers then return end
     for player, data in pairs(ExpressionManager.Players) do
         ExpressionManager.RemoveItems(player, data)
     end
     ExpressionManager.Players = {}
+    playerUpdateTimer = 0
 end
 
 
