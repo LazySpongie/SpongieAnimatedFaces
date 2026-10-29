@@ -401,6 +401,7 @@ function ExpressionManager.AddVisual(player, item)
     ExpressionManager.UpdateVisualsMP(player)
 end
 
+
 ---@param player IsoPlayer
 ---@param item InventoryItem
 function ExpressionManager.RemoveVisual(player, item)
@@ -408,6 +409,8 @@ function ExpressionManager.RemoveVisual(player, item)
 
     ExpressionManager.UpdateVisualsMP(player)
 end
+
+
 ---@param player IsoPlayer
 ---@param item InventoryItem
 function ExpressionManager.UpdateVisualsMP(player)
@@ -419,11 +422,9 @@ function ExpressionManager.UpdateVisualsMP(player)
     local wornItems = player:getWornItems()
     for i = 0, wornItems:size()-1, 1 do
         local item = wornItems:get(i)
-        visuals:add(item:getVisual())
+        visuals:add(item:getItem():getVisual())
     end
-    
 end
-
 
 
 ---@param player IsoPlayer
