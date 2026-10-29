@@ -207,10 +207,10 @@ function ExpressionManager.DoPlayer(player, data)
         return
     end
 
-    if not player:isLocalPlayer() and not data.remotePlayerSetWornItemsAfterLoad then
+    if not player:isLocalPlayer() then
         if not data.remotePlayerSetWornItemsAfterLoad then
-            data.remotePlayerSetWornItemsAfterLoad = player:getWornItems():size() > 0 
-            return
+            data.remotePlayerSetWornItemsAfterLoad = player:getWornItems():size() == player:getItemVisuals():size()
+            -- return
         end
         if player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then return end
     end
@@ -431,6 +431,16 @@ function ExpressionManager.UpdateVisualsMP(player, data)
     local visuals = player:getItemVisuals()
 
     if wornItems:size() == visuals:size() then return end
+
+    if data.remotePlayerSetWornItemsAfterLoad then
+        for i = 0, visuals:size()-1, 1 do
+            local visual = visuals:get(i)
+            local item = instanceItem(visual:getItemType())
+            item:getVisual():copyVisualFrom(visual)
+            wornItems:setItem(item:getBodyLocation(), item)
+        end
+    end
+
 
     Logger.Log("rebuilding remote player item visuals")
 
