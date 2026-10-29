@@ -17,7 +17,7 @@ ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
 
 local mpPlayerUpdateRange = 50
-local mpPlayerMaxRange = 50
+local mpPlayerMaxRange = 500
 
 local defaultBlinkLength = 0.5
 local blinkLengthMax = 2
