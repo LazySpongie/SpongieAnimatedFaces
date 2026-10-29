@@ -349,7 +349,6 @@ end
 function ExpressionManager.ForcePlayerEyes(player, time, blink)
     local data = ExpressionManager.Players[player]
     if not data then return end
-    -- Logger.Log("forcing player eye state")
     local oldBlink = data.blink
     data.blink = blink
     data.eyeTimer = time
@@ -394,14 +393,46 @@ end
 
 
 ---@param player IsoPlayer
+---@param item InventoryItem
+function ExpressionManager.AddVisual(player, item)
+    ExpressionManager.CopyBlood(item:getVisual(), player:getVisual(), BloodBodyPartType.Head)
+    player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, item)
+
+    ExpressionManager.UpdateVisualsMP(player)
+end
+
+---@param player IsoPlayer
+---@param item InventoryItem
+function ExpressionManager.RemoveVisual(player, item)
+    player:getWornItems():remove(item)
+
+    ExpressionManager.UpdateVisualsMP(player)
+end
+---@param player IsoPlayer
+---@param item InventoryItem
+function ExpressionManager.UpdateVisualsMP(player)
+    if player:isLocalPlayer() then return end
+    
+    Logger.Log("rebuilding remote player item visuals")
+    local visuals = player:getItemVisuals()
+    visuals:clear()
+    local wornItems = player:getWornItems()
+    for i = 0, wornItems:size()-1, 1 do
+        local item = wornItems:get(i)
+        visuals:add(item:getVisual())
+    end
+    
+end
+
+
+
+---@param player IsoPlayer
 ---@param data ExpressionData
 function ExpressionManager.UpdateEyeVisual(player, data)
-    Logger.Log(player:getUsername())
     if data.blink then
-        ExpressionManager.CopyBlood(data.eyeItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, data.eyeItem)
+        ExpressionManager.AddVisual(player, data.eyeItem)
     else
-        player:getWornItems():remove(data.eyeItem)
+        ExpressionManager.RemoveVisual(player, data.eyeItem)
     end
 
     ExpressionManager.SyncClothing(player)
@@ -411,14 +442,10 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function ExpressionManager.UpdateMouthVisual(player, data)
-    Logger.Log(player:getUsername())
     if data.mouthOpen then
-        -- Logger.Log("open mouth")
-        ExpressionManager.CopyBlood(data.mouthItem:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-        player:getWornItems():setItem(SPNAnimatedFaces.MouthOpen, data.mouthItem)
+        ExpressionManager.AddVisual(player, data.mouthItem)
     else
-        -- Logger.Log("close mouth")
-        player:getWornItems():remove(data.mouthItem)
+        ExpressionManager.RemoveVisual(player, data.mouthItem)
     end
 
     ExpressionManager.SyncClothing(player)
@@ -546,7 +573,7 @@ function ExpressionManager.CreateItem(player, name, texture)
     item:getVisual():setTextureChoice(texture)
     Logger.Log("created item " .. name .. " for player " .. player:getUsername())
     
-	player:getInventory():AddItem(item)
+	-- player:getInventory():AddItem(item)
     return item
 end
 
@@ -555,13 +582,12 @@ end
 ---@param item InventoryItem
 function ExpressionManager.RemoveItem(player, item)
     if not item then return end
-    player:getWornItems():remove(item)
-    -- local inv = player:getInventory()
-    -- inv:remove(item)
+    ExpressionManager.RemoveVisual(player, item)
 end
 
 
 ---@param player IsoPlayer
+---@param data ExpressionData
 function ExpressionManager.RemoveItems(player, data)
     ExpressionManager.RemoveItem(player, data.eyeItem)
     ExpressionManager.RemoveItem(player, data.mouthItem)
@@ -573,7 +599,7 @@ end
 ---@param player IsoPlayer
 function ExpressionManager.SyncClothing(player)
     triggerEvent("OnClothingUpdated", player)
-    player:resetModel()
+    player:resetModelNextFrame()
 end
 
 
