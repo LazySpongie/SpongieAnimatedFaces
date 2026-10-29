@@ -5,7 +5,7 @@ module Base
 		DisplayCategory = MaleBody,
         ItemType = base:clothing,
 		ClothingItem = M_Default_Blink,
-		BodyLocation = SPNAnimatedFaces:EyeBlink,
+		BodyLocation = SPNCC:EyeBlink,
         hidden = true,
 		Weight = 0,
 	}
@@ -14,7 +14,7 @@ module Base
 		DisplayCategory = MaleBody,
         ItemType = base:clothing,
 		ClothingItem = F_Default_Blink,
-		BodyLocation = SPNAnimatedFaces:EyeBlink,
+		BodyLocation = SPNCC:EyeBlink,
         hidden = true,
 		Weight = 0,
 	}
@@ -24,7 +24,7 @@ module Base
 		DisplayCategory = MaleBody,
         ItemType = base:clothing,
 		ClothingItem = M_Default_Mouth,
-		BodyLocation = SPNAnimatedFaces:MouthOpen,
+		BodyLocation = SPNCC:MouthOpen,
         hidden = true,
 		Weight = 0,
 	}
@@ -33,7 +33,7 @@ module Base
 		DisplayCategory = MaleBody,
         ItemType = base:clothing,
 		ClothingItem = F_Default_Mouth,
-		BodyLocation = SPNAnimatedFaces:MouthOpen,
+		BodyLocation = SPNCC:MouthOpen,
         hidden = true,
 		Weight = 0,
 	}

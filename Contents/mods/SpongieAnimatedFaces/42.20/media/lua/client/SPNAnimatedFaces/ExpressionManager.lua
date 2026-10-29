@@ -115,6 +115,7 @@ function ExpressionManager.OnChatMessage(message, id)
     local data = nil
 
     if id == 4 or id == 5 then return end
+
     for _player, _data in pairs(ExpressionManager.Players) do
         if _player:getUsername() == author then
             player = _player
@@ -124,8 +125,7 @@ function ExpressionManager.OnChatMessage(message, id)
     end
     if not player then return end
     
-    data.mouthFlaps = 0
-    
+    -- filter out shouts
     if id == 2 then
         for i, shout in ipairs(shoutText) do
             if string.match(text, shout) then
@@ -133,9 +133,12 @@ function ExpressionManager.OnChatMessage(message, id)
             end
         end
     end
+
+    data.mouthFlaps = 0
     text = text:gsub( "%W", "" )
     local length = string.len(text)
-    data.mouthFlaps = math.floor((length/3)+0.5)
+    local mouthFlaps = math.floor((length/3)+0.5)
+    ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
 end
 
 
@@ -200,6 +203,7 @@ end
 
 
 ---@param player IsoPlayer
+---@param data ExpressionData
 function ExpressionManager.DoPlayer(player, data)
     if not player:isAlive() then 
         -- table.insert(ExpressionManager.PlayersToRemove, player)
@@ -210,15 +214,17 @@ function ExpressionManager.DoPlayer(player, data)
     if not player:isLocalPlayer() then
         if not data.remotePlayerSetWornItemsAfterLoad then
             data.remotePlayerSetWornItemsAfterLoad = player:getWornItems():size() == player:getItemVisuals():size()
-            -- return
         end
-        if player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then return end
+        if player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then 
+            data.mouthFlaps = 0
+            return
+        end
     end
 
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
 
-    ExpressionManager.UpdateVisualsMP(player, data)
+    ExpressionManager.ReconstructVisualsMP(player, data)
 end
 
 
@@ -339,6 +345,18 @@ function ExpressionManager.DoPlayerAttackMouth(player, data, weapon)
     ExpressionManager.ForcePlayerMouth(player, time, true)
 end
 
+---@param player IsoPlayer
+---@param mouthFlaps integer
+function ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
+    if not player:isLocalPlayer() and player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then
+        return
+    end
+    local data = ExpressionManager.Players[player]
+    if not data then return end
+
+    data.mouthFlaps = mouthFlaps
+end
+
 
 ---@param player IsoPlayer
 ---@param time number
@@ -424,7 +442,7 @@ end
 
 ---@param player IsoPlayer
 ---@param data ExpressionData
-function ExpressionManager.UpdateVisualsMP(player, data)
+function ExpressionManager.ReconstructVisualsMP(player, data)
     if player:isLocalPlayer() then return end
 
     local wornItems = player:getWornItems()
@@ -432,20 +450,25 @@ function ExpressionManager.UpdateVisualsMP(player, data)
 
     if wornItems:size() == visuals:size() then return end
 
-    if data.remotePlayerSetWornItemsAfterLoad then
+
+    -- when loading into a server other players will only have item visuals and no worn items until your client receives a clothing sync packet
+    -- without this players will appear naked locally until their clothing updates on the server
+    if not data.remotePlayerSetWornItemsAfterLoad then
         for i = 0, visuals:size()-1, 1 do
+            
             local visual = visuals:get(i)
             local item = instanceItem(visual:getItemType())
-            item:getVisual():copyVisualFrom(visual)
-            wornItems:setItem(item:getBodyLocation(), item)
+            if item then
+                item:getVisual():copyVisualFrom(visual)
+                wornItems:setItem(item:getBodyLocation(), item)
+            end
         end
     end
 
+    -- Logger.Log("rebuilding remote player item visuals")
 
-    Logger.Log("rebuilding remote player item visuals")
-
+    -- need to manually reconstruct the item visuals of remote players for some reason (vanilla clothing sync code does this as well)
     visuals:clear()
-
     for i = 0, wornItems:size()-1, 1 do
         local item = wornItems:get(i)
         visuals:add(item:getItem():getVisual())
