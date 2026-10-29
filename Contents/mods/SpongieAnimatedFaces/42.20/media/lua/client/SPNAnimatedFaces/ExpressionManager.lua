@@ -14,6 +14,7 @@ local ExpressionManager = {}
 
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
+ExpressionManager.EnableOtherPlayers = true
 
 
 local defaultBlinkLength = 0.5
@@ -24,7 +25,7 @@ local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
 local blinkGapMin = 2
 
-local getPlayersDelay = 500
+local getPlayersDelay = 2000
 local playerUpdateDelay = 5
 
 local voiceSounds = {
@@ -147,18 +148,16 @@ function ExpressionManager.UpdatePlayerList()
     if getPlayersTimer > 0 then return end
     getPlayersTimer = getPlayersDelay
 
-    Logger.Log("LocalExpressions.UpdatePlayerList")
-
-    -- TODO: handle unloaded players
+    Logger.Log("ExpressionManager.UpdatePlayerList")
 
     if isClient() then
         local players = getOnlinePlayers()
-        -- local newPlayerDataList = {}
+        local newPlayerData = {}
         for i = 0, players:size()-1, 1 do
             local player = players:get(i)
-            ExpressionManager.GetOrCreateExpressionData(player)
+            newPlayerData[player] = ExpressionManager.GetOrCreateExpressionData(player)
         end
-        -- ExpressionManager.Players = newPlayerDataList
+        ExpressionManager.Players = newPlayerData
     else
         local player = getPlayer()
         ExpressionManager.GetOrCreateExpressionData(player)
@@ -510,14 +509,14 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.GetOrCreateExpressionData(player)
-    -- Logger.Log("GetOrCreateExpressionData " .. player:getUsername())
+    if player ~= getPlayer() and not ExpressionManager.EnableOtherPlayers then return nil end
 
     local data = ExpressionManager.Players[player]
     if data then 
         if data.faceItem ~= player:getWornItem(SPNAnimatedFaces.Face) then
             ExpressionManager.CreateItems(player, data)
         end
-        return nil 
+        return data 
     end
 
     data = {
@@ -605,7 +604,7 @@ end
 
 
 function ExpressionManager.ApplyModOptions()
-    if ExpressionManager.EnableBlink and ExpressionManager.EnableMouth then return end
+    if (ExpressionManager.EnableBlink and ExpressionManager.EnableMouth) or ExpressionManager.EnableOtherPlayers then return end
     for player, data in pairs(ExpressionManager.Players) do
         ExpressionManager.RemoveItems(player, data)
     end

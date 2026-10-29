@@ -1,5 +1,6 @@
 {
-    "IGUI_SPNCC_EnableBlink": "Enable Blinking",
-    "IGUI_SPNCC_EnableMouth": "Enable Mouth Movement",
-
+    "IGUI_SPNCC_EnableBlink": "Enable blinking",
+    "IGUI_SPNCC_EnableMouth": "Enable mouth movement",
+    "IGUI_SPNCC_EnableVoiceChat": "Enable voice chat mouth movement",
+    "IGUI_SPNCC_EnableOtherPlayers": "Enable other players"
 }
