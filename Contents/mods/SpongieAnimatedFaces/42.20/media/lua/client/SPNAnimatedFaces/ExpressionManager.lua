@@ -77,7 +77,7 @@ local shoutText = {
 
 
 ---@class ExpressionData
----@field faceItem InventoryItem
+---@field faceItem string
 ---@field eyeItem InventoryItem
 ---@field mouthItem InventoryItem
 ---@field skintone integer
@@ -569,15 +569,23 @@ function ExpressionManager.GetOrCreateExpressionData(player)
     if not player:isAlive() then return nil end
 
     local data = ExpressionManager.Players[player]
-    if data then 
-        if data.faceItem ~= player:getWornItem(SPNAnimatedFaces.Face) then
+    if data and SPNCC_ENABLED then 
+        -- check if face has been changed
+
+        ---@diagnostic disable-next-line: undefined-global
+        local face = player:getWornItem(SPNCC.ItemBodyLocation.Face)
+
+        if not face or data.faceItem ~= face:getFullType() then
+            Logger.Log("face is different")
             ExpressionManager.CreateItems(player, data)
         end
+
         return data 
     end
 
     data = {
         faceItem = nil,
+        skintone = 0,
         blinkTimer = 5,
         eyeItem = nil, 
         mouthItem = nil, 
@@ -606,12 +614,14 @@ function ExpressionManager.CreateItems(player, data)
     data.skintone = player:getHumanVisual():getSkinTextureIndex()
     if SPNCC_ENABLED then
         ---@diagnostic disable-next-line: undefined-global
-        data.faceItem = player:getWornItem(SPNCC.ItemBodyLocation.Face)
+        local item = player:getWornItem(SPNCC.ItemBodyLocation.Face)
+        data.faceItem = item:getFullType()
+        Logger.Log("SPNCC_ENABLED")
         if data.faceItem then 
-            local name = data.faceItem:getFullType()
-            blinkName = SPNCC_Data.EyeBlink[name]
-            mouthName = SPNCC_Data.MouthOpen[name]
-            data.skintone = data.faceItem:getVisual():getBaseTexture()
+            Logger.Log("has face item")
+            blinkName = SPNCC_Data.EyeBlink[data.faceItem]
+            mouthName = SPNCC_Data.MouthOpen[data.faceItem]
+            data.skintone = item:getVisual():getBaseTexture()
         end
     end
     if blinkName then
