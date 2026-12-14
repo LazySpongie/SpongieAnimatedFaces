@@ -187,7 +187,8 @@ function ExpressionManager.UpdatePlayers()
         end
     else
         local player = getPlayer()
-        ExpressionManager.DoPlayer(player)
+        local data = ExpressionManager.Players[player]
+        ExpressionManager.DoPlayer(player, data)
     end
     timeSinceLastTick = 0
 end
@@ -305,7 +306,7 @@ function ExpressionManager.OnWeaponSwing(player, weapon)
     if not data then return end
 
     ExpressionManager.ForcePlayerEyes(player, 2.0, false)
-    ExpressionManager.DoPlayerAttackMouth(player, weapon)
+    ExpressionManager.DoPlayerAttackMouth(player, data, weapon)
 end
 
 
