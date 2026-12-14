@@ -562,9 +562,11 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.GetOrCreateExpressionData(player)
-    if not player:isLocalPlayer() and not ExpressionManager.EnableOtherPlayers then return nil end
-    if player:getDistanceSq(getPlayer()) > mpPlayerMaxRange then return end
+    local isLocal = player:isLocalPlayer()
+    if not isLocal and not ExpressionManager.EnableOtherPlayers then return nil end
+    if not isLocal and player:getDistanceSq(getPlayer()) > mpPlayerMaxRange then return end
 
+    if not player:isAlive() then return nil end
 
     local data = ExpressionManager.Players[player]
     if data then 
@@ -579,8 +581,8 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         blinkTimer = 5,
         eyeItem = nil, 
         mouthItem = nil, 
-        eyeTimer = 0.0,
-        mouthTimer = 0.0,
+        eyeTimer = 0.0, 
+        mouthTimer = 0.0, 
         blink = false, 
         mouthOpen = false,
         mouthIsAnimating = false,
