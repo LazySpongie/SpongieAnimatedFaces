@@ -576,7 +576,6 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         local face = player:getWornItem(SPNCC.ItemBodyLocation.Face)
 
         if not face or data.faceItem ~= face:getFullType() then
-            Logger.Log("face is different")
             ExpressionManager.CreateItems(player, data)
         end
 
@@ -616,9 +615,7 @@ function ExpressionManager.CreateItems(player, data)
         ---@diagnostic disable-next-line: undefined-global
         local item = player:getWornItem(SPNCC.ItemBodyLocation.Face)
         data.faceItem = item:getFullType()
-        Logger.Log("SPNCC_ENABLED")
         if data.faceItem then 
-            Logger.Log("has face item")
             blinkName = SPNCC_Data.EyeBlink[data.faceItem]
             mouthName = SPNCC_Data.MouthOpen[data.faceItem]
             data.skintone = item:getVisual():getBaseTexture()
