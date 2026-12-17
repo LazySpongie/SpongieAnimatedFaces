@@ -208,8 +208,16 @@ end
 ---@param player IsoPlayer
 ---@param data ExpressionData
 function ExpressionManager.DoPlayer(player, data)
+    if not player then 
+        Logger.LogError("Player is null in DoPlayer")
+        return
+    end
+    if not data then 
+        Logger.LogError(player:getUsername() .. " does not have expression data in DoPlayer, something has gone wrong")
+        return
+    end
+
     if not player:isAlive() then 
-        -- table.insert(ExpressionManager.PlayersToRemove, player)
         ExpressionManager.RemoveItems(player, data)
         return
     end
@@ -223,7 +231,7 @@ function ExpressionManager.DoPlayer(player, data)
             return
         end
     end
-
+    
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
 
@@ -690,7 +698,8 @@ function ExpressionManager.ApplyModOptions()
         ExpressionManager.RemoveItems(player, data)
     end
     ExpressionManager.Players = {}
-    playerUpdateTimer = 5
+    getPlayersTimer = 0
+    playerUpdateTimer = 2
 end
 
 
