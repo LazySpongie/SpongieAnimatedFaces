@@ -1,5 +1,9 @@
 if isServer() then return end
 
+
+local ExpressionManager = {}
+
+
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
 local SPNCC_Data
 if SPNCC_ENABLED then
@@ -9,28 +13,27 @@ end
 local Logger = require("SPNAnimatedFaces/Logger")
 
 
-local ExpressionManager = {}
-
-
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
 ExpressionManager.BlinkOnUnsupportedFaces = true
 ExpressionManager.MouthOnUnsupportedFaces = true
 
+
 local mpPlayerUpdateRange = 50
 local mpPlayerMaxRange = 500
 
 local defaultBlinkLength = 0.5
-local blinkLengthMax = 2
+local blinkLengthMax = 2.0
 local blinkLengthMin = 0.1
 
 local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
-local blinkGapMin = 2
+local blinkGapMin = 2.0
 
-local getPlayersDelay = 2000
-local playerUpdateDelay = 5
+local updatePlayerListDelay = 2000
+local updatePlayersDelay = 5
+
 
 local voiceSounds = {
     ShoutHey = 0.35,
@@ -96,11 +99,12 @@ local shoutText = {
 ---@type table<IsoPlayer, ExpressionData>
 ExpressionManager.Players = {}
 
+---@type table<integer, IsoPlayer>
 ExpressionManager.PlayersToRemove = {}
 
 local timeSinceLastTick = 0.0
-local getPlayersTimer = 0
-local playerUpdateTimer = 0
+local updatePlayerListTimer = 0
+local updatePlayersTimer = 0
 
 
 ---@param message ChatMessage
@@ -152,9 +156,9 @@ end
 
 
 function ExpressionManager.UpdatePlayerList()
-    getPlayersTimer = getPlayersTimer - 1 
-    if getPlayersTimer > 0 then return end
-    getPlayersTimer = getPlayersDelay
+    updatePlayerListTimer = updatePlayerListTimer - 1 
+    if updatePlayerListTimer > 0 then return end
+    updatePlayerListTimer = updatePlayerListDelay
 
     Logger.Log("ExpressionManager.UpdatePlayerList")
 
@@ -179,9 +183,9 @@ end
 function ExpressionManager.UpdatePlayers()
     timeSinceLastTick = timeSinceLastTick + getGameTime():getTimeDelta()
 
-    playerUpdateTimer = playerUpdateTimer - 1 
-    if playerUpdateTimer > 0 then return end
-    playerUpdateTimer = playerUpdateDelay
+    updatePlayersTimer = updatePlayersTimer - 1 
+    if updatePlayersTimer > 0 then return end
+    updatePlayersTimer = updatePlayersDelay
 
     if isClient() then
         for player, data in pairs(ExpressionManager.Players) do
@@ -355,6 +359,7 @@ function ExpressionManager.DoPlayerAttackMouth(player, data, weapon)
 
     ExpressionManager.ForcePlayerMouth(player, time, true)
 end
+
 
 ---@param player IsoPlayer
 ---@param mouthFlaps integer
@@ -585,10 +590,12 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         ---@diagnostic disable-next-line: undefined-global
         local face = player:getWornItem(SPNCC.ItemBodyLocation.Face)
 
-        local hasRemovedOrAddedFace = (not data.faceItem) == (not face)
-        local hasChangedFace = face and (face:getFullType() == data.faceItem)
+        local hasRemovedOrAddedFace = (not data.faceItem) ~= (not face)
+        local hasChangedFace = (face ~= nil) and (face:getFullType() ~= data.faceItem)
         local needsNewItems = hasChangedFace or hasRemovedOrAddedFace
-
+        Logger.Log(hasRemovedOrAddedFace)
+        Logger.Log(hasChangedFace)
+        Logger.Log(needsNewItems)
         if needsNewItems then
             ExpressionManager.CreateItems(player, data)
         end
@@ -632,7 +639,7 @@ function ExpressionManager.CreateItems(player, data)
 
     if SPNCC_ENABLED then
         data.faceItem = nil
-        
+
         ---@diagnostic disable-next-line: undefined-global
         local item = player:getWornItem(SPNCC.ItemBodyLocation.Face)
         if item then
@@ -703,14 +710,18 @@ function ExpressionManager.SyncClothing(player)
 end
 
 
-function ExpressionManager.ApplyModOptions()
-    -- if (ExpressionManager.EnableBlink and ExpressionManager.EnableMouth) or ExpressionManager.EnableOtherPlayers then return end
+function ExpressionManager.Reset()
     for player, data in pairs(ExpressionManager.Players) do
         ExpressionManager.RemoveItems(player, data)
     end
     ExpressionManager.Players = {}
-    getPlayersTimer = 0
-    playerUpdateTimer = 2
+    updatePlayerListTimer = 0
+    updatePlayersTimer = 2
+end
+
+
+function ExpressionManager.ApplyModOptions()
+    ExpressionManager.Reset()
 end
 
 
