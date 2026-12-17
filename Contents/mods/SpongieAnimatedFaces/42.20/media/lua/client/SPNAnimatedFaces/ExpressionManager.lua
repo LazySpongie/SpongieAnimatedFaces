@@ -585,7 +585,11 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         ---@diagnostic disable-next-line: undefined-global
         local face = player:getWornItem(SPNCC.ItemBodyLocation.Face)
 
-        if not face or data.faceItem ~= face:getFullType() then
+        local hasRemovedOrAddedFace = (not data.faceItem) == (not face)
+        local hasChangedFace = face and (face:getFullType() == data.faceItem)
+        local needsNewItems = hasChangedFace or hasRemovedOrAddedFace
+
+        if needsNewItems then
             ExpressionManager.CreateItems(player, data)
         end
 
@@ -627,9 +631,13 @@ function ExpressionManager.CreateItems(player, data)
     data.skintone = player:getHumanVisual():getSkinTextureIndex()
 
     if SPNCC_ENABLED then
+        data.faceItem = nil
+        
         ---@diagnostic disable-next-line: undefined-global
         local item = player:getWornItem(SPNCC.ItemBodyLocation.Face)
-        data.faceItem = item:getFullType()
+        if item then
+            data.faceItem = item:getFullType()
+        end
 
         if data.faceItem then 
             blinkName = SPNCC_Data.EyeBlink[data.faceItem]
