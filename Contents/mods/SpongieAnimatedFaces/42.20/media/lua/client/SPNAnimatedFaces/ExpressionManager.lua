@@ -231,7 +231,7 @@ function ExpressionManager.DoPlayer(player, data)
             return
         end
     end
-    
+
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
 
@@ -658,11 +658,14 @@ end
 function ExpressionManager.CreateItem(player, name, texture)
     if not name then return nil end
     local item = instanceItem(name)
+    if not item then
+        Logger.LogError("item not found for name " .. name .. " for player " .. player:getUsername())
+        return nil 
+    end
+
     item:getVisual():setBaseTexture(texture)
     item:getVisual():setTextureChoice(texture)
     Logger.Log("created item " .. name .. " for player " .. player:getUsername())
-    
-	-- player:getInventory():AddItem(item)
     return item
 end
 
