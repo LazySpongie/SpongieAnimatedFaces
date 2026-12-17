@@ -1,6 +1,9 @@
 {
-    "IGUI_SPNCC_EnableBlink": "Enable blinking",
-    "IGUI_SPNCC_EnableMouth": "Enable mouth movement",
-    "IGUI_SPNCC_EnableVoiceChat": "Enable voice chat mouth movement",
-    "IGUI_SPNCC_EnableOtherPlayers": "Enable other players"
+    "IGUI_SPNAnimatedFaces_ModOptions": "Spongie's Animated Faces",
+    "IGUI_SPN_EnableBlink": "Enable blinking",
+    "IGUI_SPN_EnableMouth": "Enable mouth movement",
+    "IGUI_SPN_EnableVoiceChat": "Enable voice chat mouth movement",
+    "IGUI_SPN_EnableOtherPlayers": "Enable other players",
+    "IGUI_SPN_BlinkOnUnsupportedFaces": "Use default blink on unsupported face packs (disable if texture is mismatched)",
+    "IGUI_SPN_MouthOnUnsupportedFaces": "Use default mouth on unsupported face packs (disable if texture is mismatched)"
 }

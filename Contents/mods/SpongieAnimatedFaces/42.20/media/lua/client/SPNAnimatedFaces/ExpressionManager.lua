@@ -15,6 +15,8 @@ local ExpressionManager = {}
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
+ExpressionManager.BlinkOnUnsupportedFaces = true
+ExpressionManager.MouthOnUnsupportedFaces = true
 
 local mpPlayerUpdateRange = 50
 local mpPlayerMaxRange = 500
@@ -608,19 +610,33 @@ end
 ---@param data ExpressionData
 function ExpressionManager.CreateItems(player, data)
     ExpressionManager.RemoveItems(player, data)
-    local blinkName = player:isFemale() and "Base.F_Default_Blink" or "Base.M_Default_Blink" 
-    local mouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
+
+    local defaultBlinkName = player:isFemale() and "Base.F_Default_Blink" or "Base.M_Default_Blink" 
+    local defaultMouthName = player:isFemale() and "Base.F_Default_Mouth" or "Base.M_Default_Mouth" 
+    local blinkName = defaultBlinkName
+    local mouthName = defaultMouthName
+
     data.skintone = player:getHumanVisual():getSkinTextureIndex()
+
     if SPNCC_ENABLED then
         ---@diagnostic disable-next-line: undefined-global
         local item = player:getWornItem(SPNCC.ItemBodyLocation.Face)
         data.faceItem = item:getFullType()
+
         if data.faceItem then 
             blinkName = SPNCC_Data.EyeBlink[data.faceItem]
             mouthName = SPNCC_Data.MouthOpen[data.faceItem]
             data.skintone = item:getVisual():getBaseTexture()
         end
     end
+
+    if not blinkName and ExpressionManager.BlinkOnUnsupportedFaces then
+        blinkName = defaultBlinkName
+    end
+    if not mouthName and ExpressionManager.MouthOnUnsupportedFaces then
+        mouthName = defaultMouthName
+    end
+
     if blinkName then
         data.eyeItem = ExpressionManager.CreateItem(player, blinkName, data.skintone)
     end
@@ -674,7 +690,7 @@ function ExpressionManager.ApplyModOptions()
         ExpressionManager.RemoveItems(player, data)
     end
     ExpressionManager.Players = {}
-    playerUpdateTimer = 0
+    playerUpdateTimer = 5
 end
 
 
