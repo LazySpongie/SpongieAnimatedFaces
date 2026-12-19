@@ -15,8 +15,6 @@ local function applySettings()
     ExpressionManager.EnableBlink = EnableBlink:getValue()
     ExpressionManager.EnableMouth = EnableMouth:getValue()
     ExpressionManager.EnableOtherPlayers = EnableOtherPlayers:getValue()
-    ExpressionManager.BlinkOnUnsupportedFaces = BlinkOnUnsupportedFaces:getValue()
-    ExpressionManager.MouthOnUnsupportedFaces = MouthOnUnsupportedFaces:getValue()
     ExpressionManager.ApplyModOptions()
 end
 

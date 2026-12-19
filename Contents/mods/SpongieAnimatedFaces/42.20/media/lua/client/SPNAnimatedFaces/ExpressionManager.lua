@@ -16,8 +16,6 @@ local Logger = require("SPNAnimatedFaces/Logger")
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
-ExpressionManager.BlinkOnUnsupportedFaces = true
-ExpressionManager.MouthOnUnsupportedFaces = true
 
 
 local mpPlayerUpdateRange = 50
@@ -593,9 +591,6 @@ function ExpressionManager.GetOrCreateExpressionData(player)
         local hasRemovedOrAddedFace = (not data.faceItem) ~= (not face)
         local hasChangedFace = (face ~= nil) and (face:getFullType() ~= data.faceItem)
         local needsNewItems = hasChangedFace or hasRemovedOrAddedFace
-        Logger.Log(hasRemovedOrAddedFace)
-        Logger.Log(hasChangedFace)
-        Logger.Log(needsNewItems)
         if needsNewItems then
             ExpressionManager.CreateItems(player, data)
         end
@@ -653,10 +648,10 @@ function ExpressionManager.CreateItems(player, data)
         end
     end
 
-    if not blinkName and ExpressionManager.BlinkOnUnsupportedFaces then
+    if not blinkName then
         blinkName = defaultBlinkName
     end
-    if not mouthName and ExpressionManager.MouthOnUnsupportedFaces then
+    if not mouthName then
         mouthName = defaultMouthName
     end
 
