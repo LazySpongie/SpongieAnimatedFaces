@@ -3,6 +3,7 @@ if isServer() then return end
 
 local ExpressionManager = {}
 
+local Logger = require("SPNAnimatedFaces/Logger")
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
 local SPNCC_Data
@@ -10,8 +11,6 @@ if SPNCC_ENABLED then
     ---@diagnostic disable-next-line: unresolved-require
     SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
 end
-local Logger = require("SPNAnimatedFaces/Logger")
-
 
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
