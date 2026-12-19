@@ -29,7 +29,7 @@ local defaultBlinkGap = 5.0
 local blinkGapMax = 10.0
 local blinkGapMin = 2.0
 
-local updatePlayerListDelay = 2000
+local updatePlayerListDelay = 4000
 local updatePlayersDelay = 5
 
 
