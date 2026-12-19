@@ -451,8 +451,7 @@ end
 ---@param item InventoryItem
 function ExpressionManager.AddVisual(player, item)
     ExpressionManager.CopyBlood(item:getVisual(), player:getVisual(), BloodBodyPartType.Head)
-    player:getWornItems():setItem(SPNAnimatedFaces.EyeBlink, item)
-
+    player:getWornItems():setItem(item:getBodyLocation(), item)
 end
 
 
