@@ -145,6 +145,9 @@ end
 
 ---@param text string
 function ExpressionManager.GetMouthFlapsFromText(text)
+    local first = string.sub(text, 1, 1)
+    if first == "*" then return 0 end
+
     text = text:gsub( "%W", "" )
     local length = string.len(text)
     local mouthFlaps = math.floor((length/3)+0.5)
