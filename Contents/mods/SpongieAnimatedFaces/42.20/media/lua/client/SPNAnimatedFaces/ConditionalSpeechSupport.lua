@@ -25,11 +25,11 @@ local old_applyVolumetricColor_Say = ConditionalSpeech.applyVolumetricColor_Say
 --- Blends speech color with gray on a scale with volume. This is called with in ConditionalSpeech.Speech.
 ---@param player IsoGameCharacter | IsoPlayer
 function ConditionalSpeech.applyVolumetricColor_Say(player, text, vol)
-    if not ExpressionManager.EnableConditionalSpeech then return end
 	if not player or not text then return end
 
     old_applyVolumetricColor_Say(player, text, vol)
 
+    if not ExpressionManager.EnableConditionalSpeech then return end
 	if not isClient() and not isServer() then
         local mouthFlaps = ExpressionManager.GetMouthFlapsFromText(text)
         ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
