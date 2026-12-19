@@ -3,7 +3,5 @@
     "IGUI_SPN_EnableBlink": "Enable blinking",
     "IGUI_SPN_EnableMouth": "Enable mouth movement",
     "IGUI_SPN_EnableVoiceChat": "Enable voice chat mouth movement",
-    "IGUI_SPN_EnableOtherPlayers": "Enable other players",
-    "IGUI_SPN_BlinkOnUnsupportedFaces": "Use default blink on unsupported face packs (faces that don't have a blink item specified)",
-    "IGUI_SPN_MouthOnUnsupportedFaces": "Use default mouth on unsupported face packs (recommended on)"
+    "IGUI_SPN_EnableOtherPlayers": "Enable other players"
 }
