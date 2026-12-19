@@ -5,6 +5,7 @@ local options = PZAPI.ModOptions:create("SPNAnimatedFaces_ModOptions",getText("I
 local EnableBlink = options:addTickBox("SPN_EnableBlink",getText("IGUI_SPN_EnableBlink"), true)
 local EnableMouth = options:addTickBox("SPN_EnableMouth",getText("IGUI_SPN_EnableMouth"), true)
 local EnableOtherPlayers = options:addTickBox("SPN_EnableOtherPlayers",getText("IGUI_SPN_EnableOtherPlayers"), true)
+local EnableConditionalSpeech = options:addTickBox("SPN_EnableConditionalSpeech",getText("IGUI_SPN_EnableConditionalSpeech"), true)
 -- local EnableVoiceChat = options:addTickBox("SPN_EnableVoiceChat",getText("IGUI_SPN_EnableVoiceChat"), true)
 
 local function applySettings()
@@ -13,6 +14,7 @@ local function applySettings()
     ExpressionManager.EnableBlink = EnableBlink:getValue()
     ExpressionManager.EnableMouth = EnableMouth:getValue()
     ExpressionManager.EnableOtherPlayers = EnableOtherPlayers:getValue()
+    ExpressionManager.EnableConditionalSpeech = EnableConditionalSpeech:getValue()
     ExpressionManager.ApplyModOptions()
 end
 

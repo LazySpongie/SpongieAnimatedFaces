@@ -12,10 +12,11 @@ if SPNCC_ENABLED then
     SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
 end
 
+
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
-
+ExpressionManager.EnableConditionalSpeech = true
 
 local mpPlayerUpdateRange = 50
 local mpPlayerMaxRange = 500
@@ -137,11 +138,17 @@ function ExpressionManager.OnChatMessage(message, id)
         end
     end
 
-    data.mouthFlaps = 0
+    local mouthFlaps = ExpressionManager.GetMouthFlapsFromText(text)
+    ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
+end
+
+
+---@param text string
+function ExpressionManager.GetMouthFlapsFromText(text)
     text = text:gsub( "%W", "" )
     local length = string.len(text)
     local mouthFlaps = math.floor((length/3)+0.5)
-    ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
+    return mouthFlaps
 end
 
 
@@ -361,11 +368,14 @@ end
 ---@param player IsoPlayer
 ---@param mouthFlaps integer
 function ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
+    local data = ExpressionManager.Players[player]
+    if not data then return end
+
+    data.mouthFlaps = 0
+
     if not player:isLocalPlayer() and player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then
         return
     end
-    local data = ExpressionManager.Players[player]
-    if not data then return end
 
     data.mouthFlaps = mouthFlaps
 end
