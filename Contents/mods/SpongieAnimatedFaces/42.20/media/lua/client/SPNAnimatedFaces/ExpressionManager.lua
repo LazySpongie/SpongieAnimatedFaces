@@ -17,6 +17,7 @@ ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
 ExpressionManager.EnableConditionalSpeech = true
+ExpressionManager.ViewpointDisableMoving = false
 
 local mpPlayerUpdateRange = 50
 local mpPlayerMaxRange = 500
@@ -243,6 +244,8 @@ function ExpressionManager.DoPlayer(player, data)
         end
     end
 
+    if ExpressionManager.ViewpointDisableMoving and player:isPlayerMoving() then return end
+    
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
 

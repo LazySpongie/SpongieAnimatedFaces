@@ -6,6 +6,7 @@ local EnableBlink = options:addTickBox("SPN_EnableBlink",getText("IGUI_SPN_Enabl
 local EnableMouth = options:addTickBox("SPN_EnableMouth",getText("IGUI_SPN_EnableMouth"), true)
 local EnableOtherPlayers = options:addTickBox("SPN_EnableOtherPlayers",getText("IGUI_SPN_EnableOtherPlayers"), true)
 local EnableConditionalSpeech = options:addTickBox("SPN_EnableConditionalSpeech",getText("IGUI_SPN_EnableConditionalSpeech"), true)
+local ViewpointDisableMoving = options:addTickBox("SPN_ViewpointDisableMoving",getText("IGUI_SPN_ViewpointDisableMoving"), false)
 -- local EnableVoiceChat = options:addTickBox("SPN_EnableVoiceChat",getText("IGUI_SPN_EnableVoiceChat"), true)
 
 local function applySettings()
@@ -15,6 +16,7 @@ local function applySettings()
     ExpressionManager.EnableMouth = EnableMouth:getValue()
     ExpressionManager.EnableOtherPlayers = EnableOtherPlayers:getValue()
     ExpressionManager.EnableConditionalSpeech = EnableConditionalSpeech:getValue()
+    ExpressionManager.ViewpointDisableMoving = ViewpointDisableMoving:getValue()
     ExpressionManager.ApplyModOptions()
 end
 
