@@ -244,7 +244,10 @@ function ExpressionManager.DoPlayer(player, data)
         end
     end
 
-    if ExpressionManager.ViewpointDisableMoving and player:isPlayerMoving() then return end
+    if ExpressionManager.ViewpointDisableMoving and (player:isPlayerMoving() or player:isSeatedInVehicle()) then
+        data.mouthFlaps = 0
+        return
+    end
     
     ExpressionManager.DoBlink(player, data)
     ExpressionManager.DoMouth(player, data)
