@@ -111,7 +111,10 @@ function ExpressionManager.UpdatePlayerList()
 
     Logger.Log("ExpressionManager.UpdatePlayerList")
 
-    if isClient() then
+    if not isClient() or not ExpressionManager.EnableOtherPlayers then
+        local player = getPlayer()
+        ExpressionManager.GetOrCreateExpressionData(player)
+    else
         local players = getOnlinePlayers()
         local newPlayerData = {}
         for i = 0, players:size()-1, 1 do
@@ -122,9 +125,6 @@ function ExpressionManager.UpdatePlayerList()
             end
         end
         ExpressionManager.Players = newPlayerData
-    else
-        local player = getPlayer()
-        ExpressionManager.GetOrCreateExpressionData(player)
     end
 end
 
