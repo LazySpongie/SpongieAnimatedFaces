@@ -7,11 +7,10 @@ require("NPCs/BodyLocations")
 local group = BodyLocations.getGroup("Human")
 local locations = group:getAllLocations()
 
-local function addLocation(name)
-	group:getOrCreateLocation(name)
-	group:moveLocationToIndex(name, 0)
-end
 
+group:getOrCreateLocation(SPNAnimatedFaces.EyeBlink)
+group:moveLocationToIndex(SPNAnimatedFaces.EyeBlink, 0)
 
-addLocation(SPNAnimatedFaces.EyeBlink)
-addLocation(SPNAnimatedFaces.MouthOpen)
+group:getOrCreateLocation(SPNAnimatedFaces.MouthOpen)
+local idx = group:indexOf(ItemBodyLocation.MAKE_UP_LIPS) + 1
+group:moveLocationToIndex(SPNAnimatedFaces.MouthOpen, idx)
