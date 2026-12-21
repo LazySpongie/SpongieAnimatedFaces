@@ -1,0 +1,13 @@
+
+[ ALERT_CONFIG ]
+link1 = Spongies Kofi = https://steamcommunity.com/linkfilter/?u=https://ko-fi.com/lazyspongie,
+link2 = Workshop = https://steamcommunity.com/id/LazySpongie/myworkshopfiles/?appid=108600,
+[ ------ ]
+[ VERSION 2 ]
+- Added Conditional Speech Support
+- Added Viewpoint workaround option
+[ ------ ]
+[ VERSION 3 ]
+- Added speech syllable length mod option
+- Viewpoint option now works when in vehicles
+[ ------ ]
