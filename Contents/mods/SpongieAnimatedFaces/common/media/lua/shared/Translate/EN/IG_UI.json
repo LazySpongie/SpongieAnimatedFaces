@@ -4,7 +4,7 @@
     "IGUI_SPN_EnableMouth": "Enable mouth movement",
     "IGUI_SPN_EnableVoiceChat": "Enable voice chat mouth movement",
     "IGUI_SPN_EnableOtherPlayers": "Enable other players",
-    "IGUI_SPN_SpeechLength": "Speech Syllable Length (How long the mouth is open)",
-    "IGUI_SPN_EnableConditionalSpeech": "Enable mouth movement with the Conditional Speech mod",
-    "IGUI_SPN_ViewpointDisableMoving": "Disable facial animation when moving (Viewpoint jitter workaround)"
+    "IGUI_SPN_SpeechLength": "Speech Syllable Length (default 0.13)",
+    "IGUI_SPN_EnableConditionalSpeech": "Enable mouth movement with Conditional Speech",
+    "IGUI_SPN_ViewpointDisableMoving": "Disable when moving (Viewpoint jitter workaround)"
 }
