@@ -6,17 +6,14 @@ local ExpressionManager = {}
 local Logger = require("SPNAnimatedFaces/Logger")
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
-    ---@diagnostic disable-next-line: unresolved-require
+---@diagnostic disable-next-line: unresolved-require
 local SPNCC_Data = SPNCC_ENABLED and require("CharacterCustomisation/SPNCC_Data") or nil
--- if SPNCC_ENABLED then
---     ---@diagnostic disable-next-line: unresolved-require
---     SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
--- end
 
 
 ExpressionManager.EnableBlink = true
 ExpressionManager.EnableMouth = true
 ExpressionManager.EnableOtherPlayers = true
+ExpressionManager.SpeechLength = 1.3
 ExpressionManager.EnableConditionalSpeech = true
 ExpressionManager.ViewpointDisableMoving = false
 
@@ -31,7 +28,7 @@ ExpressionManager.BlinkGapDefault = 5.0
 ExpressionManager.BlinkGapMax = 10.0
 ExpressionManager.BlinkGapMin = 2.0
 
-ExpressionManager.SpeechOpenTime = 0.1
+-- ExpressionManager.SpeechOpenTime = 0.15
 ExpressionManager.SpeechCloseTime = 0.05
 
 ExpressionManager.UpdatePlayerListDelay = 4000
@@ -262,7 +259,7 @@ function ExpressionManager.DoMouth(player, data)
         data.mouthTimer = ExpressionManager.SpeechCloseTime
         if not mouthWasOpenLastTick then
             data.mouthFlaps = data.mouthFlaps - 1
-            mouthOpenTime = ExpressionManager.SpeechOpenTime
+            mouthOpenTime = ExpressionManager.SpeechLength
         end
     else
         -- need to stop mouth from reacting to the same sound multiple times
@@ -281,12 +278,6 @@ function ExpressionManager.DoMouth(player, data)
     if mouthWasOpenLastTick ~= data.mouthOpen then
         ExpressionManager.UpdateMouthVisual(player, data)
     end
-end
-
-
----@param player IsoPlayer
-function ExpressionManager.GetMouthSpeechLengthModifier(player)
-    
 end
 
 
