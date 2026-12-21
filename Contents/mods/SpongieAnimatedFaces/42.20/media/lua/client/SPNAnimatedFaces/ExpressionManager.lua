@@ -6,11 +6,12 @@ local ExpressionManager = {}
 local Logger = require("SPNAnimatedFaces/Logger")
 
 local SPNCC_ENABLED = getActivatedMods():contains("SPNCC")
-local SPNCC_Data
-if SPNCC_ENABLED then
     ---@diagnostic disable-next-line: unresolved-require
-    SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
-end
+local SPNCC_Data = SPNCC_ENABLED and require("CharacterCustomisation/SPNCC_Data") or nil
+-- if SPNCC_ENABLED then
+--     ---@diagnostic disable-next-line: unresolved-require
+--     SPNCC_Data = require("CharacterCustomisation/SPNCC_Data")
+-- end
 
 
 ExpressionManager.EnableBlink = true
@@ -19,22 +20,25 @@ ExpressionManager.EnableOtherPlayers = true
 ExpressionManager.EnableConditionalSpeech = true
 ExpressionManager.ViewpointDisableMoving = false
 
-local mpPlayerUpdateRange = 50
-local mpPlayerMaxRange = 500
+ExpressionManager.PlayerUpdateRange = 50
+ExpressionManager.PlayerMaxRange = 500
 
-local defaultBlinkLength = 0.5
-local blinkLengthMax = 2.0
-local blinkLengthMin = 0.1
+ExpressionManager.BlinkLengthDefault = 0.5
+ExpressionManager.BlinkLengthMax = 2.0
+ExpressionManager.BlinkLengthMin = 0.1
 
-local defaultBlinkGap = 5.0
-local blinkGapMax = 10.0
-local blinkGapMin = 2.0
+ExpressionManager.BlinkGapDefault = 5.0
+ExpressionManager.BlinkGapMax = 10.0
+ExpressionManager.BlinkGapMin = 2.0
 
-local updatePlayerListDelay = 4000
-local updatePlayersDelay = 5
+ExpressionManager.SpeechOpenTime = 0.1
+ExpressionManager.SpeechCloseTime = 0.05
+
+ExpressionManager.UpdatePlayerListDelay = 4000
+ExpressionManager.UpdatePlayersDelay = 5
 
 
-local voiceSounds = {
+ExpressionManager.VoiceSounds = {
     ShoutHey = 0.35,
     ShoutMegaphoneHey = 0.35,
     WhisperHey = 0.35,
@@ -61,16 +65,8 @@ local voiceSounds = {
     Cough = 0.35,
 }
 
-local voiceCombatSounds = {
-    MeleeShove = 0.35,
-    MeleeAttack = 0.35,
-    MeleeAttackHeavy = 0.35,
-    MeleeStomp = 0.35,
-    MeleeStab = 0.35,
-    MeleeStabOnGround = 0.35,
-}
 
-local shoutText = {
+ExpressionManager.ShoutText = {
     "HEY!",
     "OVER HERE!",
     "HEY YOU!",
@@ -98,12 +94,62 @@ local shoutText = {
 ---@type table<IsoPlayer, ExpressionData>
 ExpressionManager.Players = {}
 
----@type table<integer, IsoPlayer>
-ExpressionManager.PlayersToRemove = {}
 
 local timeSinceLastTick = 0.0
 local updatePlayerListTimer = 0
 local updatePlayersTimer = 0
+
+
+function ExpressionManager.OnTick()
+    if not ExpressionManager.EnableBlink and not ExpressionManager.EnableMouth then return end
+    ExpressionManager.UpdatePlayerList()
+    ExpressionManager.UpdatePlayers()
+end
+
+
+function ExpressionManager.UpdatePlayerList()
+    updatePlayerListTimer = updatePlayerListTimer - 1 
+    if updatePlayerListTimer > 0 then return end
+    updatePlayerListTimer = ExpressionManager.UpdatePlayerListDelay
+
+    Logger.Log("ExpressionManager.UpdatePlayerList")
+
+    if isClient() then
+        local players = getOnlinePlayers()
+        local newPlayerData = {}
+        for i = 0, players:size()-1, 1 do
+            local player = players:get(i)
+            local data = ExpressionManager.GetOrCreateExpressionData(player)
+            if data then 
+                newPlayerData[player] = data
+            end
+        end
+        ExpressionManager.Players = newPlayerData
+    else
+        local player = getPlayer()
+        ExpressionManager.GetOrCreateExpressionData(player)
+    end
+end
+
+
+function ExpressionManager.UpdatePlayers()
+    timeSinceLastTick = timeSinceLastTick + getGameTime():getTimeDelta()
+
+    updatePlayersTimer = updatePlayersTimer - 1 
+    if updatePlayersTimer > 0 then return end
+    updatePlayersTimer = ExpressionManager.UpdatePlayersDelay
+
+    if isClient() then
+        for player, data in pairs(ExpressionManager.Players) do
+            ExpressionManager.DoPlayer(player, data)
+        end
+    else
+        local player = getPlayer()
+        local data = ExpressionManager.Players[player]
+        ExpressionManager.DoPlayer(player, data)
+    end
+    timeSinceLastTick = 0
+end
 
 
 ---@param message ChatMessage
@@ -132,7 +178,7 @@ function ExpressionManager.OnChatMessage(message, id)
     
     -- filter out shouts
     if id == 2 then
-        for i, shout in ipairs(shoutText) do
+        for i, shout in ipairs(ExpressionManager.ShoutText) do
             if string.match(text, shout) then
                 return
             end
@@ -153,67 +199,6 @@ function ExpressionManager.GetMouthFlapsFromText(text)
     local length = string.len(text)
     local mouthFlaps = math.floor((length/3)+0.5)
     return mouthFlaps
-end
-
-
-function ExpressionManager.OnTick()
-    if not ExpressionManager.EnableBlink and not ExpressionManager.EnableMouth then return end
-    ExpressionManager.UpdatePlayerList()
-    ExpressionManager.UpdatePlayers()
-end
-
-
-function ExpressionManager.UpdatePlayerList()
-    updatePlayerListTimer = updatePlayerListTimer - 1 
-    if updatePlayerListTimer > 0 then return end
-    updatePlayerListTimer = updatePlayerListDelay
-
-    Logger.Log("ExpressionManager.UpdatePlayerList")
-
-    if isClient() then
-        local players = getOnlinePlayers()
-        local newPlayerData = {}
-        for i = 0, players:size()-1, 1 do
-            local player = players:get(i)
-            local data = ExpressionManager.GetOrCreateExpressionData(player)
-            if data then 
-                newPlayerData[player] = data
-            end
-        end
-        ExpressionManager.Players = newPlayerData
-    else
-        local player = getPlayer()
-        ExpressionManager.GetOrCreateExpressionData(player)
-    end
-end
-
-
-function ExpressionManager.UpdatePlayers()
-    timeSinceLastTick = timeSinceLastTick + getGameTime():getTimeDelta()
-
-    updatePlayersTimer = updatePlayersTimer - 1 
-    if updatePlayersTimer > 0 then return end
-    updatePlayersTimer = updatePlayersDelay
-
-    if isClient() then
-        for player, data in pairs(ExpressionManager.Players) do
-            ExpressionManager.DoPlayer(player, data)
-        end
-    else
-        local player = getPlayer()
-        local data = ExpressionManager.Players[player]
-        ExpressionManager.DoPlayer(player, data)
-    end
-    timeSinceLastTick = 0
-end
-
-
-function ExpressionManager.CleanupPlayers()
-    if #ExpressionManager.PlayersToRemove <= 0 then return end
-    for i, player in ipairs(ExpressionManager.PlayersToRemove) do
-        ExpressionManager.Players[player] = nil
-    end
-    ExpressionManager.PlayersToRemove = {}
 end
 
 
@@ -238,7 +223,7 @@ function ExpressionManager.DoPlayer(player, data)
         if not data.remotePlayerSetWornItemsAfterLoad then
             data.remotePlayerSetWornItemsAfterLoad = player:getWornItems():size() == player:getItemVisuals():size()
         end
-        if player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then 
+        if player:getDistanceSq(getPlayer()) > ExpressionManager.PlayerUpdateRange then 
             data.mouthFlaps = 0
             return
         end
@@ -274,11 +259,10 @@ function ExpressionManager.DoMouth(player, data)
 
     data.mouthIsAnimating = data.mouthFlaps > 0
     if data.mouthIsAnimating then
-        local time = 0.05
-        data.mouthTimer = time
+        data.mouthTimer = ExpressionManager.SpeechCloseTime
         if not mouthWasOpenLastTick then
             data.mouthFlaps = data.mouthFlaps - 1
-            mouthOpenTime = time
+            mouthOpenTime = ExpressionManager.SpeechOpenTime
         end
     else
         -- need to stop mouth from reacting to the same sound multiple times
@@ -301,29 +285,22 @@ end
 
 
 ---@param player IsoPlayer
+function ExpressionManager.GetMouthSpeechLengthModifier(player)
+    
+end
+
+
+---@param player IsoPlayer
 function ExpressionManager.IsPlayerMakingSound(player)
     local prefix = player:getDescriptor():getVoicePrefix()
     local emitter = player:getEmitter()
-    for sound, mouthTime in pairs(voiceSounds) do
+    for sound, mouthTime in pairs(ExpressionManager.VoiceSounds) do
         if emitter:isPlaying(prefix .. sound) then
             return mouthTime
         end
     end
     return 0.0
 end
-
-
----@param player IsoPlayer
-function ExpressionManager.IsPlayerMakingCombatSound(player)
-    local prefix = player:getDescriptor():getVoicePrefix()
-    local emitter = player:getEmitter()
-    for sound, mouthTime in pairs(voiceCombatSounds) do
-        if emitter:isPlaying(prefix .. sound) then
-            return mouthTime
-        end
-    end
-    return 0.0
-end 
 
 
 ---@param player IsoPlayer
@@ -341,8 +318,6 @@ end
 ---@param data ExpressionData
 ---@param weapon HandWeapon
 function ExpressionManager.DoPlayerAttackMouth(player, data, weapon)
-    -- local time = LocalExpressions.IsPlayerMakingCombatSound(player)
-    -- if time <= 0.0 then return end
 
     local stats = player:getStats()
     -- local anger = stats:get(CharacterStat.ANGER) > 0.5 and 1 or 0
@@ -382,7 +357,7 @@ function ExpressionManager.DoPlayerSpeech(player, mouthFlaps)
 
     data.mouthFlaps = 0
 
-    if not player:isLocalPlayer() and player:getDistanceSq(getPlayer()) > mpPlayerUpdateRange then
+    if not player:isLocalPlayer() and player:getDistanceSq(getPlayer()) > ExpressionManager.PlayerUpdateRange then
         return
     end
 
@@ -553,7 +528,7 @@ function ExpressionManager.CalculateBlinkLength(player)
     local fatigue = stats:get(CharacterStat.FATIGUE)
 
     
-    local length = defaultBlinkLength
+    local length = ExpressionManager.BlinkLengthDefault
     length = length - panic
     length = length + pain
     -- length = length + (fatigue / 2)
@@ -561,8 +536,8 @@ function ExpressionManager.CalculateBlinkLength(player)
         length = length + fatigue
     end
 
-    length = math.max(length, blinkLengthMin)
-    length = math.min(length, blinkLengthMax)
+    length = math.max(length, ExpressionManager.BlinkLengthMin)
+    length = math.min(length, ExpressionManager.BlinkLengthMax)
 
     return length
 end
@@ -572,19 +547,19 @@ end
 function ExpressionManager.CalculateBlinkGap(player)
     local stats = player:getStats()
 
-    local pain = (stats:get(CharacterStat.PAIN) / 100) * blinkGapMax
-    local panic = (stats:get(CharacterStat.PANIC) / 100) * blinkGapMax
-    local fatigue = stats:get(CharacterStat.FATIGUE) * blinkGapMax
+    -- local pain = (stats:get(CharacterStat.PAIN) / 100) * ExpressionManager.BlinkGapMax
+    local panic = (stats:get(CharacterStat.PANIC) / 100) * ExpressionManager.BlinkGapMax
+    local fatigue = stats:get(CharacterStat.FATIGUE) * ExpressionManager.BlinkGapMax
 
-    local length = defaultBlinkGap
+    local length = ExpressionManager.BlinkGapDefault
     length = length + (panic / 2)
     -- length = length - (pain / 4)
-    if fatigue >= 0.6 * blinkGapMax then
+    if fatigue >= 0.6 * ExpressionManager.BlinkGapMax then
         length = length - (fatigue / 2)
     end
 
-    length = math.max(length, blinkGapMin)
-    length = math.min(length, blinkGapMax)
+    length = math.max(length, ExpressionManager.BlinkGapMin)
+    length = math.min(length, ExpressionManager.BlinkGapMax)
 
     return length
 end
@@ -594,7 +569,7 @@ end
 function ExpressionManager.GetOrCreateExpressionData(player)
     local isLocal = player:isLocalPlayer()
     if not isLocal and not ExpressionManager.EnableOtherPlayers then return nil end
-    if not isLocal and player:getDistanceSq(getPlayer()) > mpPlayerMaxRange then return end
+    if not isLocal and player:getDistanceSq(getPlayer()) > ExpressionManager.PlayerMaxRange then return end
 
     if not player:isAlive() then return nil end
 
