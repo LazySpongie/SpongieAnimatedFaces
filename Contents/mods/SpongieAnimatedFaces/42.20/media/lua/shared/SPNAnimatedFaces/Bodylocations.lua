@@ -1,11 +1,12 @@
 if getActivatedMods():contains("SPNCC") then
+	local group = BodyLocations.getGroup("Human")
+	local idx = group:indexOf(ItemBodyLocation.MAKE_UP_LIPS) + 1
+	group:moveLocationToIndex(SPNAnimatedFaces.MouthOpen, idx)
 	return
 end
 
-require("NPCs/BodyLocations")
 
 local group = BodyLocations.getGroup("Human")
-local locations = group:getAllLocations()
 
 
 group:getOrCreateLocation(SPNAnimatedFaces.EyeBlink)
