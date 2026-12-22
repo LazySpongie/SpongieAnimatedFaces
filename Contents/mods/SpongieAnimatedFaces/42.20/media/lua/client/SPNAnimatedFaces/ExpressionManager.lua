@@ -683,7 +683,7 @@ end
 
 ---@param player IsoPlayer
 function ExpressionManager.SyncClothing(player)
-    triggerEvent("OnClothingUpdated", player)
+    -- triggerEvent("OnClothingUpdated", player)
     player:resetModelNextFrame()
 end
 

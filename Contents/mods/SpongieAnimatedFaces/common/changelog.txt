@@ -11,4 +11,5 @@ link2 = Workshop = https://steamcommunity.com/id/LazySpongie/myworkshopfiles/?ap
 - Added speech syllable length mod option
 - Viewpoint option now works when in vehicles
 - Fixed mouth appearing below makeup
+- Fixed CleanUI and Viewpoint jitter
 [ ------ ]
